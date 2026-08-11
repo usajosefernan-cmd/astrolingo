@@ -51,8 +51,8 @@
       <h1 class="font-display font-bold text-lg tracking-tight">Astro<span class="neon-text">Lingo</span></h1>
     </div>
     <div class="flex items-center gap-2">
-      <button onclick="openProfile('stats')" class="flex items-center gap-1 text-amber-400 font-extrabold text-sm hover:scale-105 transition-transform glass px-2.5 py-1 rounded-xl">⚡ <span id="xp-display">0</span></button>
-      <button onclick="openProfile('stats')" class="flex items-center gap-1 text-rose-400 font-extrabold text-sm hover:scale-105 transition-transform glass px-2.5 py-1 rounded-xl">🔥 <span id="streak-display">1</span></button>
+      <button onclick="openProfile('retos')" class="flex items-center gap-1 text-amber-400 font-extrabold text-sm hover:scale-105 transition-transform glass px-2.5 py-1 rounded-xl">⚡ <span id="xp-display">0</span></button>
+      <button onclick="openProfile('badges')" class="flex items-center gap-1 text-rose-400 font-extrabold text-sm hover:scale-105 transition-transform glass px-2.5 py-1 rounded-xl">🔥 <span id="streak-display">1</span></button>
       <button onclick="openProfile('account')" id="header-avatar" class="w-9 h-9 rounded-full glass text-base flex items-center justify-center border-2 border-white/20 hover:scale-105 transition-transform">👤</button>
     </div>
   </header>
@@ -609,10 +609,10 @@ function finishTest(){
   </div>`;
 }
 
-/* ================= MODAL PERFIL COMPLETO Y DESARROLLADO ================= */
-let activeProfileTab = 'stats';
+/* ================= MODAL PERFIL COMPLETO Y AVANZADO ================= */
+let activeProfileTab = 'retos';
 
-window.openProfile = function(tab = 'stats') {
+window.openProfile = function(tab = 'retos') {
   activeProfileTab = tab;
   document.getElementById('profile-modal').classList.remove('hidden');
   renderProfileCard();
@@ -639,61 +639,72 @@ function renderProfileCard() {
     <div class="flex items-center justify-between border-b border-white/10 pb-3">
       <div class="flex items-center gap-2">
         <span class="text-xl">🚀</span>
-        <h2 class="font-display text-lg font-bold text-white">Perfil del Astronauta</h2>
+        <h2 class="font-display text-lg font-bold text-white">Centro de Astronauta</h2>
       </div>
       <button onclick="closeProfile()" class="w-8 h-8 rounded-full glass text-slate-300 hover:text-white font-bold flex items-center justify-center">✕</button>
     </div>
 
-    <!-- PESTAÑAS DEL PERFIL -->
+    <!-- PESTAÑAS DEDICADAS (CADA ICONO DEL HEADER TIENE SU PÁGINA) -->
     <div class="flex rounded-xl glass p-1 gap-1">
-      <button onclick="switchProfileTab('stats')" class="flex-1 py-1.5 rounded-lg text-xs font-extrabold transition-all ${activeProfileTab==='stats'?'bg-indigo-600 text-white shadow':'text-slate-400 hover:text-slate-200'}">📊 Stats & Nivel</button>
-      <button onclick="switchProfileTab('badges')" class="flex-1 py-1.5 rounded-lg text-xs font-extrabold transition-all ${activeProfileTab==='badges'?'bg-indigo-600 text-white shadow':'text-slate-400 hover:text-slate-200'}">🎖️ Logros</button>
-      <button onclick="switchProfileTab('account')" class="flex-1 py-1.5 rounded-lg text-xs font-extrabold transition-all ${activeProfileTab==='account'?'bg-indigo-600 text-white shadow':'text-slate-400 hover:text-slate-200'}">👤 Cuenta</button>
-      ${Auth.isAdmin() ? `<button onclick="switchProfileTab('admin')" class="py-1.5 px-2 rounded-lg text-xs font-extrabold transition-all ${activeProfileTab==='admin'?'bg-rose-600 text-white shadow':'text-rose-400 hover:text-rose-200'}">⚙️ Admin</button>` : ''}
+      <button onclick="switchProfileTab('retos')" class="flex-1 py-1.5 rounded-lg text-xs font-extrabold transition-all ${activeProfileTab==='retos'?'bg-amber-500 text-slate-950 shadow font-black':'text-slate-400 hover:text-slate-200'}">⚡ Retos & XP</button>
+      <button onclick="switchProfileTab('badges')" class="flex-1 py-1.5 rounded-lg text-xs font-extrabold transition-all ${activeProfileTab==='badges'?'bg-rose-600 text-white shadow font-black':'text-slate-400 hover:text-slate-200'}">🔥 Racha & Logros</button>
+      <button onclick="switchProfileTab('account')" class="flex-1 py-1.5 rounded-lg text-xs font-extrabold transition-all ${activeProfileTab==='account'?'bg-indigo-600 text-white shadow font-black':'text-slate-400 hover:text-slate-200'}">👤 Cuenta</button>
+      ${Auth.isAdmin() ? `<button onclick="switchProfileTab('admin')" class="py-1.5 px-2 rounded-lg text-xs font-extrabold transition-all ${activeProfileTab==='admin'?'bg-slate-700 text-white shadow':'text-slate-400 hover:text-slate-200'}">⚙️ Admin</button>` : ''}
     </div>`;
 
-  if (activeProfileTab === 'stats') {
+  if (activeProfileTab === 'retos') {
+    const RETOS_LIST = [
+      {id:'r1', icon:'🔥', title:'Racha de Fuego', desc:'Alcanza o mantén 3 días seguidos de racha astronómica.', xp:50, cond:state.streak>=3},
+      {id:'r2', icon:'⭐', title:'Dominio de Artemis', desc:'Consigue las 3 estrellas en el Test de Lección 1.', xp:100, cond:(state.lessons[1]&&state.lessons[1].stars===3)},
+      {id:'r3', icon:'📖', title:'Lectura Cósmica', desc:'Lee al menos 2 lecciones de astrofísica completas.', xp:75, cond:Object.values(state.lessons).filter(l=>l.read).length>=2},
+      {id:'r4', icon:'🚀', title:'Explorador 3D NASA', desc:'Navega por la primera pantalla del Laboratorio 3D.', xp:120, cond:true},
+      {id:'r5', icon:'🏆', title:'Examen Perfecto', desc:'Supera cualquier test con un 100% de aciertos.', xp:150, cond:Object.values(state.lessons).some(l=>l.stars===3)}
+    ];
+
     html += `
-    <!-- BLOQUE RANGO & AVATAR -->
-    <div class="glass rounded-2xl p-4 text-center relative overflow-hidden bg-gradient-to-br from-indigo-950/60 to-slate-900/80 border border-indigo-500/30">
-      <div class="relative inline-block mb-2">
-        <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-indigo-500 via-cyan-400 to-purple-600 p-0.5 shadow-xl">
-          <div class="w-full h-full rounded-full bg-slate-950 flex items-center justify-center text-4xl">${state.avatar || '👨‍🚀'}</div>
-        </div>
-        <button onclick="switchProfileTab('account')" class="absolute bottom-0 right-0 bg-indigo-600 rounded-full w-6 h-6 border border-white/20 text-[10px] flex items-center justify-center">✏️</button>
+    <!-- NIVEL Y PROGRESO -->
+    <div class="glass rounded-2xl p-4 text-center bg-gradient-to-br from-amber-950/60 to-slate-900/80 border border-amber-500/30">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs uppercase font-extrabold text-amber-300 font-display">Nivel del Astronauta</span>
+        <span class="text-xs font-bold text-slate-300">Rango: <b class="${rank.color}">${rank.title}</b></span>
       </div>
-      <h3 class="font-display font-bold text-lg text-white">${Auth.name()}</h3>
-      <p class="text-xs font-extrabold ${rank.color} mt-0.5">${rank.title}</p>
-      
-      <div class="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden mt-3 p-0.5 border border-white/10">
-        <div class="bg-gradient-to-r from-indigo-500 to-cyan-400 h-full rounded-full progress-fill" style="width:${Math.min(100, (state.xp % 300)/3)}%"></div>
+      <div class="w-full bg-slate-900 h-3 rounded-full overflow-hidden p-0.5 border border-white/10">
+        <div class="bg-gradient-to-r from-amber-500 via-yellow-400 to-emerald-400 h-full rounded-full progress-fill" style="width:${Math.min(100, (state.xp % 300)/3)}%"></div>
       </div>
-      <p class="text-[10px] text-slate-400 mt-1 font-bold">Nivel ${rank.level} · ${state.xp} XP totales</p>
+      <div class="flex justify-between items-center mt-2 text-xs">
+        <span class="font-extrabold text-amber-400">⚡ ${state.xp} XP Totales</span>
+        <span class="text-slate-400 font-bold">Nivel ${rank.level}</span>
+      </div>
     </div>
 
-    <!-- TARJETAS DE ESTADÍSTICAS -->
-    <div class="grid grid-cols-2 gap-2.5">
-      <div class="glass rounded-xl p-3 text-center border border-amber-500/20">
-        <p class="text-2xl mb-0.5">⚡</p>
-        <p class="font-display text-xl font-bold text-amber-400">${state.xp}</p>
-        <p class="text-[10px] uppercase font-extrabold text-slate-400">Puntos de XP</p>
+    <!-- SECCIÓN DE RETOS DIARIOS -->
+    <div class="space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs uppercase tracking-widest font-extrabold text-amber-300 font-display">🎯 Retos Diarios & Misiones</h3>
+        <span class="text-[10px] text-slate-400 font-bold">Recompensa Instantánea</span>
       </div>
-      <div class="glass rounded-xl p-3 text-center border border-rose-500/20">
-        <p class="text-2xl mb-0.5">🔥</p>
-        <p class="font-display text-xl font-bold text-rose-400">${state.streak} Días</p>
-        <p class="text-[10px] uppercase font-extrabold text-slate-400">Racha Actual</p>
-      </div>
-      <div class="glass rounded-xl p-3 text-center border border-yellow-500/20">
-        <p class="text-2xl mb-0.5">⭐</p>
-        <p class="font-display text-xl font-bold text-yellow-300">${totalStars()} / ${maxStars()}</p>
-        <p class="text-[10px] uppercase font-extrabold text-slate-400">Estrellas Ganadas</p>
-      </div>
-      <div class="glass rounded-xl p-3 text-center border border-emerald-500/20">
-        <p class="text-2xl mb-0.5">🎯</p>
-        <p class="font-display text-xl font-bold text-emerald-400">${testsDone} / ${LESSONS.length}</p>
-        <p class="text-[10px] uppercase font-extrabold text-slate-400">Tests Completados</p>
-      </div>
-    </div>`;
+      <div class="space-y-2 max-h-[35vh] overflow-y-auto pr-1">`;
+
+    RETOS_LIST.forEach(r => {
+      const claimed = !!state.claimedRetos[r.id];
+      html += `
+      <div class="glass rounded-2xl p-3 flex items-center justify-between gap-3 border ${r.cond ? 'border-amber-400/40 bg-amber-950/20' : 'border-white/10 opacity-70'}">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-2xl font-bold">${r.icon}</div>
+          <div>
+            <h4 class="font-bold text-xs text-white leading-tight">${r.title}</h4>
+            <p class="text-[10px] text-slate-300 mt-0.5">${r.desc}</p>
+          </div>
+        </div>
+        <div class="shrink-0">
+          ${claimed ? `<span class="px-2.5 py-1 rounded-xl bg-slate-800 text-[10px] font-extrabold text-emerald-400 border border-emerald-500/30">✓ Reclamado</span>` :
+            (r.cond ? `<button onclick="claimRetoInModal('${r.id}', ${r.xp})" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-extrabold text-xs shadow-lg hover:scale-105 active:scale-95 transition-all flex items-center gap-1"><span>Reclamar</span> <span class="font-black">+${r.xp} XP</span></button>` :
+            `<span class="text-[10px] text-slate-500 font-bold px-2 py-1 rounded bg-slate-900 border border-white/5">Pendiente</span>`)}
+        </div>
+      </div>`;
+    });
+
+    html += `</div></div>`;
   } else if (activeProfileTab === 'badges') {
     const BADGES = [
       { icon:'👣', title:'Primer Paso', desc:'Comienza tu primera lección espacial.', unlocked: totalStars() > 0 },
@@ -705,23 +716,47 @@ function renderProfileCard() {
     ];
 
     html += `
+    <!-- ESTADÍSTICAS DE RACHA Y ESTRELLAS -->
+    <div class="grid grid-cols-2 gap-2.5">
+      <div class="glass rounded-xl p-3 text-center border border-rose-500/30 bg-gradient-to-br from-rose-950/50 to-slate-900/80">
+        <p class="text-2xl mb-0.5 animate-bounce">🔥</p>
+        <p class="font-display text-xl font-bold text-rose-400">${state.streak} Días</p>
+        <p class="text-[10px] uppercase font-extrabold text-slate-400">Racha Consecutiva</p>
+      </div>
+      <div class="glass rounded-xl p-3 text-center border border-yellow-500/30 bg-gradient-to-br from-amber-950/50 to-slate-900/80">
+        <p class="text-2xl mb-0.5">⭐</p>
+        <p class="font-display text-xl font-bold text-yellow-300">${totalStars()} / ${maxStars()}</p>
+        <p class="text-[10px] uppercase font-extrabold text-slate-400">Estrellas Ganadas</p>
+      </div>
+    </div>
+
+    <!-- GALERÍA DE LOGROS -->
     <div class="space-y-2.5">
-      <h3 class="text-xs uppercase tracking-widest font-extrabold text-cyan-300 font-display">Medallas & Insignias Desbloqueables</h3>
-      <div class="grid grid-cols-2 gap-2">`;
+      <h3 class="text-xs uppercase tracking-widest font-extrabold text-rose-300 font-display">🎖️ Medallas & Insignias de Misión</h3>
+      <div class="grid grid-cols-2 gap-2 max-h-[40vh] overflow-y-auto pr-1">`;
     BADGES.forEach(b => {
       html += `
-      <div class="glass rounded-xl p-3 flex items-center gap-3 border ${b.unlocked ? 'border-cyan-400/40 bg-indigo-950/40' : 'border-white/5 opacity-40'}">
+      <div class="glass rounded-xl p-3 flex items-center gap-3 border ${b.unlocked ? 'border-rose-400/40 bg-rose-950/30' : 'border-white/5 opacity-40'}">
         <div class="text-3xl">${b.icon}</div>
         <div>
           <h4 class="font-bold text-xs text-white leading-tight">${b.title}</h4>
           <p class="text-[9px] text-slate-400 leading-snug mt-0.5">${b.desc}</p>
-          <span class="inline-block mt-1 text-[8px] font-extrabold uppercase ${b.unlocked ? 'text-green-400' : 'text-slate-500'}">${b.unlocked ? '✓ Desbloqueado' : '🔒 Bloqueado'}</span>
+          <span class="inline-block mt-1 text-[8px] font-extrabold uppercase ${b.unlocked ? 'text-emerald-400' : 'text-slate-500'}">${b.unlocked ? '✓ Desbloqueado' : '🔒 Bloqueado'}</span>
         </div>
       </div>`;
     });
     html += `</div></div>`;
   } else if (activeProfileTab === 'account') {
     html += `
+    <!-- BLOQUE USUARIO ACTUAL -->
+    <div class="glass rounded-2xl p-4 text-center relative overflow-hidden bg-gradient-to-br from-indigo-950/60 to-slate-900/80 border border-indigo-500/30">
+      <div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-indigo-500 via-cyan-400 to-purple-600 p-0.5 shadow-xl mb-2">
+        <div class="w-full h-full rounded-full bg-slate-950 flex items-center justify-center text-3xl">${state.avatar || '👨‍🚀'}</div>
+      </div>
+      <h3 class="font-display font-bold text-base text-white">${Auth.name()}</h3>
+      <p class="text-xs font-bold text-slate-400 mt-0.5">${Auth.email() || 'Modo Invitado Local'}</p>
+    </div>
+
     <!-- SELECTOR DE AVATAR -->
     <div class="glass rounded-2xl p-4 space-y-2">
       <label class="text-xs uppercase font-extrabold tracking-wider text-cyan-300 font-display block">Elige tu Avatar Astronómico:</label>
@@ -758,7 +793,7 @@ function renderProfileCard() {
   } else if (activeProfileTab === 'admin') {
     html += `
     <!-- PANEL DE ADMINISTRADOR -->
-    <div class="glass rounded-2xl p-4 space-y-3 border border-rose-500/40 bg-rose-950/20">
+    <div class="glass rounded-2xl p-4 space-y-3 border border-slate-500/40 bg-slate-900/40">
       <div class="flex items-center gap-2 text-rose-300 font-bold text-sm">
         <span>⚙️</span>
         <h3 class="font-display">Panel de Control Admin (${Auth.email()})</h3>
@@ -766,7 +801,7 @@ function renderProfileCard() {
       <p class="text-xs text-slate-300">Herramientas de testing y depuración exclusiva de la aplicación:</p>
       
       <div class="space-y-2 pt-1">
-        <button onclick="adminUnlockAll()" class="w-full py-2 rounded-xl bg-indigo-600 text-white font-extrabold text-xs shadow hover:bg-indigo-500">🔓 Desbloquear Todas las Lecciones y Tests</button>
+        <button onclick="adminUnlockAll()" class="w-full py-2 rounded-xl bg-indigo-600 text-white font-extrabold text-xs shadow hover:bg-indigo-500">🔓 Desbloquear Todas las Lecciones</button>
         <button onclick="adminAddXP(500)" class="w-full py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs shadow hover:bg-amber-400">⚡ Añadir +500 XP de Prueba</button>
         <button onclick="adminResetAll()" class="w-full py-2 rounded-xl bg-rose-700 text-white font-extrabold text-xs shadow hover:bg-rose-600">🗑️ Resetear Progreso Local</button>
       </div>
@@ -776,6 +811,14 @@ function renderProfileCard() {
   html += `</div>`;
   c.innerHTML = html;
 }
+
+window.claimRetoInModal = function(id, xp) {
+  state.claimedRetos[id] = true;
+  state.xp += xp;
+  persist(); updateHeader();
+  toast(`🎉 ¡Has reclamado +${xp} XP de tu reto astronómico!`);
+  renderProfileCard();
+};
 
 window.switchProfileTab = function(t) { activeProfileTab = t; renderProfileCard(); };
 
@@ -788,12 +831,11 @@ window.setAvatar = function(av) {
 window.adminUnlockAll = function() {
   LESSONS.forEach(l => {
     const p = lessonProg(l.id);
-    p.read = true;
     p.testDone = true;
     p.stars = 3;
   });
   persist(); updateHeader(); renderProfileCard(); renderCurrentView();
-  toast('🔓 Todas las lecciones y tests desbloqueados.');
+  toast('🔓 Todas las lecciones desbloqueadas para pruebas.');
 };
 
 window.adminAddXP = function(amount) {

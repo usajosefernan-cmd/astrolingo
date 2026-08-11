@@ -2,15 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
 @layer base {
   html, body, #root {
     height: 100%;
     width: 100%;
     margin: 0;
     padding: 0;
+    padding-top: var(--safe-top);
+    padding-bottom: var(--safe-bottom);
     background-color: #030509;
     color: #ffffff;
     font-family: 'Nunito', sans-serif;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
 }
 
