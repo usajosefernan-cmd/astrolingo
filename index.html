@@ -44,16 +44,15 @@
 
 <div id="app" class="relative z-10 flex flex-col h-full max-w-md mx-auto w-full bg-slate-950/80 backdrop-blur-sm shadow-2xl border-x border-white/5 transition-all duration-300">
 
-  <!-- HEADER HEADER SUPERIOR INTERACTIVO -->
+  <!-- HEADER SUPERIOR INTERACTIVO -->
   <header class="p-3 flex justify-between items-center border-b border-white/10 bg-slate-950/90 z-20">
     <div class="flex items-center gap-2 cursor-pointer" onclick="showTab('learn')">
       <span class="text-2xl">🪐</span>
       <h1 class="font-display font-bold text-lg tracking-tight">Astro<span class="neon-text">Lingo</span></h1>
-      <button onclick="openProfile('account')" id="auth-chip" class="ml-1 px-2 py-0.5 rounded-full glass text-[9px] font-extrabold text-cyan-200 hover:border-cyan-400">👽 Invitado · Regístrate</button>
     </div>
     <div class="flex items-center gap-2">
-      <button onclick="openProfile('stats')" class="flex items-center gap-1 text-amber-400 font-extrabold text-sm hover:scale-105 transition-transform glass px-2 py-1 rounded-xl">⚡ <span id="xp-display">0</span></button>
-      <button onclick="openProfile('stats')" class="flex items-center gap-1 text-rose-400 font-extrabold text-sm hover:scale-105 transition-transform glass px-2 py-1 rounded-xl">🔥 <span id="streak-display">1</span></button>
+      <button onclick="openProfile('stats')" class="flex items-center gap-1 text-amber-400 font-extrabold text-sm hover:scale-105 transition-transform glass px-2.5 py-1 rounded-xl">⚡ <span id="xp-display">0</span></button>
+      <button onclick="openProfile('stats')" class="flex items-center gap-1 text-rose-400 font-extrabold text-sm hover:scale-105 transition-transform glass px-2.5 py-1 rounded-xl">🔥 <span id="streak-display">1</span></button>
       <button onclick="openProfile('account')" id="header-avatar" class="w-9 h-9 rounded-full glass text-base flex items-center justify-center border-2 border-white/20 hover:scale-105 transition-transform">👤</button>
     </div>
   </header>
@@ -74,7 +73,7 @@
       </div>
       <div class="flex flex-col gap-2 pointer-events-auto">
         <button id="tour-btn" class="px-3 py-2 rounded-xl glass text-xs font-extrabold text-white hover:bg-white/10">▶ Tour</button>
-        <button onclick="showTab('learn')" class="px-3 py-2 rounded-xl glass text-xs font-extrabold text-white hover:bg-white/10">← Aprender</button>
+        <button onclick="showTab('learn')" class="px-3 py-2 rounded-xl glass text-xs font-extrabold text-white hover:bg-white/10">← Lecciones</button>
       </div>
     </div>
     <div class="absolute bottom-0 inset-x-0 z-10 p-2 sm:p-3 pt-12 bg-gradient-to-t from-black/90 via-black/40 to-transparent pointer-events-none space-y-2">
@@ -99,17 +98,17 @@
     <button id="check-btn" class="w-full py-3 rounded-xl font-display font-bold text-lg uppercase tracking-wide btn-option btn-primary text-white shadow-[0_4px_0_#15803d]" disabled>Comprobar</button>
   </div>
 
-  <!-- NAVEGACIÓN INFERIOR -->
+  <!-- NAVEGACIÓN INFERIOR (3 PESTAÑAS: LECCIONES, TESTS, EXPLORAR 3D) -->
   <nav id="bottom-nav" class="flex border-t border-white/10 bg-slate-950">
     <button id="tab-learn" onclick="showTab('learn')" class="flex-1 py-2.5 flex flex-col items-center gap-0.5 text-xs font-extrabold">
-      <span class="text-xl">📖</span><span>Aprender</span>
+      <span class="text-xl">📖</span><span>Lecciones</span>
     </button>
-    <button id="tab-retos" onclick="showTab('retos')" class="flex-1 py-2.5 flex flex-col items-center gap-0.5 text-xs font-extrabold">
-      <span class="text-xl">🎯</span><span>Retos</span>
+    <button id="tab-tests" onclick="showTab('tests')" class="flex-1 py-2.5 flex flex-col items-center gap-0.5 text-xs font-extrabold">
+      <span class="text-xl">🎯</span><span>Tests</span>
     </button>
     <button id="tab-explore" onclick="showTab('explore')" class="flex-1 py-2.5 flex flex-col items-center gap-0.5 text-xs font-extrabold relative">
       <span class="text-xl">🚀</span><span>Explorar</span>
-      <span class="absolute top-1 right-[20%] px-1.5 py-0.5 rounded bg-cyan-400 text-[8px] text-slate-950 font-extrabold">3D</span>
+      <span class="absolute top-1 right-[15%] px-1.5 py-0.5 rounded bg-cyan-400 text-[8px] text-slate-950 font-extrabold">3D</span>
     </button>
   </nav>
 </div>
@@ -133,8 +132,9 @@ if(firebaseReady){try{firebase.initializeApp(FIREBASE_CONFIG);fbAuth=firebase.au
 const AVATARS = ['👨‍🚀', '👩‍🚀', '👽', '🚀', '🛰️', '🪐', '☄️', '🛸', '🌌', '⭐'];
 let state={view:'home',tab:'learn',xp:0,streak:1,lastDay:null,lessons:{},avatar:'👨‍🚀',claimedRetos:{}};
 let quiz=null;
-function lessonProg(id){ if(!state.lessons[id])state.lessons[id]={steps:0,testDone:false,stars:0}; return state.lessons[id]; }
+function lessonProg(id){ if(!state.lessons[id])state.lessons[id]={read:false,testDone:false,stars:0}; return state.lessons[id]; }
 const lessonUnlocked=id=>id===1||lessonProg(id-1).testDone;
+const testUnlocked=id=>lessonProg(id).read||lessonProg(id).testDone;
 
 /* ================= PERSISTENCIA ================= */
 function dataKey(){ return 'al_data_'+(Auth.uid()||'guest'); }
@@ -196,111 +196,11 @@ const Auth={
   restoreLocal(){ try{const u=JSON.parse(localStorage.getItem('al_user')||'null'); if(u)this.user=u; }catch(e){} if(!this.user)this.user={uid:'guest',displayName:'Invitado'}; loadDataLocal(); }
 };
 function updateAuthChip(){
-  const chip=document.getElementById('auth-chip'),av=document.getElementById('header-avatar');
-  if(Auth.registered()){chip.textContent='☁️ '+(Auth.name());av.textContent=state.avatar||Auth.name()[0].toUpperCase();av.classList.add('border-green-400');}
-  else{chip.textContent='👽 Invitado · Regístrate';av.textContent=state.avatar||'👤';av.classList.remove('border-green-400');}
-}
-
-/* ================= LECCIONES ================= */
-const HERO={
- moon:'https://image.qwenlm.ai/public_source/3fb8701a-d9e7-41d8-9b02-6513c343669c/1e1f4b306-4777-4b8a-bd3a-4de4161ab38a.png',
- ship:'https://image.qwenlm.ai/public_source/3fb8701a-d9e7-41d8-9b02-6513c343669c/19fd8d080-3345-4985-94ed-58e1accecc5d.png',
- voyager:'https://image.qwenlm.ai/public_source/3fb8701a-d9e7-41d8-9b02-6513c343669c/1664f2481-e2f3-4dce-8626-a3ddcb2d3232.png',
- bh:'https://image.qwenlm.ai/public_source/3fb8701a-d9e7-41d8-9b02-6513c343669c/19e6dfd14-75aa-46f0-a8bb-6125c8d64644.png'
-};
-const LESSONS=[
- {id:1,title:"Objetivo Luna: Artemis",icon:"🌙",hero:HERO.moon,tag:"La nueva carrera lunar",
-  steps:[
-   {icon:"🌙",t:"53 años después, volvemos",text:"En diciembre de 1972, el Apolo 17 despegó de la Luna y la humanidad no volvió a salir de la órbita baja… hasta ahora. El programa Artemis de NASA tiene un objetivo claro: volver a la Luna, y esta vez para quedarse.",wow:"Entre el último Apolo y Artemis II pasó más tiempo del que existe internet. ¡Déjalo ahí! 🤯",now:"Artemis II ya rodeó la Luna en abril de 2026 con 4 astronautas: el primer vuelo tripulado más allá de la órbita baja en 50 años.",scene:"earth-moon"},
-   {icon:"🧑🚀",t:"Artemis II: el ensayo con humanos",text:"Durante ~10 días, Reid Wiseman, Victor Glover, Christina Koch y Jeremy Hansen probaron la cápsula Orión alrededor de la Luna: soporte vital, pilotaje manual y una reentrada a casi 40.000 km/h, como una piedra que rebota en la atmósfera.",wow:"A esa velocidad, el escudo térmico de Orión soporta ~2.800 °C: más caliente que la superficie de algunas estrellas frías.",now:"El 6 de abril de 2026 la tripulación rodeó la cara oculta de la Luna y el 10 de abril amerizó sin problemas. Hasta el astronauta del Apolo 13, Jim Lovell, les mandó un saludo por radio.",scene:"earth-moon"},
-   {icon:"🐉",t:"La nueva carrera: ¿quién llega antes?",text:"Esta vez EE.UU. no está solo: China planea llevar taikonautas a la Luna en 2029-2030 con su cohete Larga Marcha 10, el módulo de aterrizaje Lanyue y la nave Mengzhou… y quiere construir una base permanente.",wow:"Por primera vez en la historia, dos superpotencias compiten por vivir en la Luna a la vez.",now:"China ya probó con éxito su nave lunar en 2026, y NASA 'pausó' la estación Gateway para centrar recursos en pisar la superficie cuanto antes.",scene:"moon"},
-   {icon:"🏗️",t:"Vivir en la Luna: el plan real",text:"La meta no es plantar una bandera: es construir. El polo sur lunar tiene hielo de agua en cráteres en sombra (agua = oxígeno + combustible). Landers reutilizables, reactores nucleares compactos y la Luna como banco de pruebas para Marte.",wow:"Una noche lunar dura 14 días terrestres y baja a -170 °C: sin energía, no sobrevives ni a la primera noche.",now:"Artemis III (prueba tripulada en órbita terrestre) apunta a finales de 2027 y Artemis IV a principios de 2028: NASA quiere cadencia de misiones como nunca antes.",scene:"moon"}],
-  test:[
-   {type:"choice",question:"¿Cuándo rodeó la Luna la misión tripulada Artemis II?",options:["Abril de 2026","En 1972","En 2022","En 2030"],answer:0},
-   {type:"choice",question:"¿Cuántos astronautas llevaba Artemis II?",options:["4","2","7","12"],answer:0},
-   {type:"order",question:"Ordena la historia lunar:",items:["Artemis II (tripulada)","Apolo 17","Artemis III (prueba)","Artemis I (sin tripulación)"],correctOrder:["Apolo 17","Artemis I (sin tripulación)","Artemis II (tripulada)","Artemis III (prueba)"]},
-   {type:"choice",question:"¿Qué país planea llevar taikonautas a la Luna hacia 2030?",options:["China","India","Rusia","Japón"],answer:0}]},
- {id:2,title:"Starship: el cohete que lo cambia todo",icon:"🚀",hero:HERO.ship,tag:"124 m de acero inoxidable",
-  steps:[
-   {icon:"🏢",t:"El edificio que vuela",text:"Starship es el cohete más grande y potente jamás construido: ~124 metros de alto (un edificio de 40 pisos), 9 m de diámetro, y 33 motores que generan ~81.000 kN de empuje al despegar: el doble que el Saturno V de Apolo.",wow:"Su empuje al despegue equivale a ~8.000 coches deportivos acelerando a la vez. 🏎️",now:"La versión V3 ya vuela en 2026: más alta y potente que la V2, y su booster se atrapa en el aire con los 'chopsticks' de la torre.",scene:"starship"},
-   {icon:"⚙️",t:"Raptor 3: el motor del futuro",text:"Cada motor Raptor 3 produce ~280 toneladas de empuje pesando solo 1.525 kg: una relación empuje/peso bestial. Quema metano y oxígeno líquidos, es reutilizable y SpaceX los fabrica en serie como churros.",wow:"SpaceX acumula +30.000 segundos de pruebas de Raptor con 567 encendidos: aprenden a base de quemar motores en el banco.",now:"En mayo de 2026 (vuelo 12) los Raptor 3 volaron por primera vez: 33 encendidos a la vez en el Super Heavy.",scene:"starship"},
-   {icon:"💥",t:"Aprender explotando: el método SpaceX",text:"En vez de 10 años puliendo un cohete en papel, SpaceX construye, vuela, falla, aprende y repite. En 2026: el vuelo 12 estrenó los Raptor 3, el vuelo 13 sufrió un aborto en julio, y el vuelo 14 prepara el primer vuelo 100% orbital.",wow:"Starship ya encendió un Raptor en el espacio: la maniobra clave para ir a la Luna y a Marte.",now:"Próximo hito (vuelo 14): primer vuelo orbital de Starship y posible primera captura de la nave por la torre.",scene:"starship"},
-   {icon:"🎯",t:"¿Para qué sirve un gigante así?",text:"Con ~100 toneladas de carga a órbita y reutilización total, Starship es el lander lunar de NASA para Artemis, el camión de repostaje orbital, el lanzador de los satélites Starlink V3 y el sueño de siempre: humanos a Marte.",wow:"Si logra la reutilización total, el coste de poner 1 kg en órbita podría caer ~100 veces: de millones a miles de dólares.",now:"En 2026 SpaceX prepara el despliegue de los primeros Starlink V3, satélites gigantes que solo Starship puede lanzar.",scene:"starship"}],
-  test:[
-   {type:"choice",question:"¿Cuánto mide la Starship V3 completa?",options:["~124 metros","80 metros","200 metros","50 metros"],answer:0},
-   {type:"choice",question:"¿Cuántos motores Raptor 3 enciende el booster Super Heavy?",options:["33","3","13","66"],answer:0},
-   {type:"choice",question:"¿Qué combustible usan los motores Raptor?",options:["Metano y oxígeno líquidos","Gasolina","Carbón","Hidrógeno sólido"],answer:0},
-   {type:"order",question:"Ordena los hitos de Starship en 2026:",items:["Vuelo 14 (primer orbital)","Vuelo 12 (debut Raptor 3)","Vuelo 13"],correctOrder:["Vuelo 12 (debut Raptor 3)","Vuelo 13","Vuelo 14 (primer orbital)"]}]},
- {id:3,title:"El Sistema Solar: tu barrio",icon:"☀️",hero:null,tag:"1 estrella, 8 planetas, mil secretos",
-  steps:[
-   {icon:"☀️",t:"El Sol manda",text:"Todo gira alrededor de una estrella de tamaño medio que concentra el 99,86% de la masa del sistema. En su núcleo fusiona 600 millones de toneladas de hidrógeno por segundo: esa energía es la que te da vida.",wow:"Dentro del Sol cabrían 1,3 millones de Tierras. Y aún le queda combustible para 5.000 millones de años.",now:"La sonda Parker llegó a volar por la corona solar a casi 700.000 km/h: el objeto humano más rápido de la historia.",scene:"solar"},
-   {icon:"🪨",t:"Rocosos vs gigantes",text:"Cerca del Sol, 4 mundos rocosos (Mercurio, Venus, Tierra, Marte). Lejos, 4 gigantes de gas y hielo (Júpiter, Saturno, Urano, Neptuno) con anillos y decenas de lunas cada uno.",wow:"En Júpiter cabrían todos los demás planetas juntos… y sobraría sitio.",now:"La misión Europa Clipper viaja hacia Júpiter: llegará en 2030 para estudiar el océano oculto de Europa, uno de los mejores sitios para buscar vida.",scene:"solar"},
-   {icon:"☄️",t:"Los vecinos pequeños",text:"Entre Marte y Júpiter vive el cinturón de asteroides, y más allá, billones de cometas en la nube de Oort. Algunos asteroides se acercan mucho a la Tierra… pero casi todos son inofensivos.",wow:"El asteroide Apofis pasará en 2029 a solo ~32.000 km: más cerca que los satélites geoestacionarios. ¡Y será visible a simple vista!",now:"La nave OSIRIS-Apex llegará a Apofis justo después de su paso de 2029 para estudiarlo de cerca.",scene:"solar"},
-   {icon:"📏",t:"Un barrio ENORME",text:"La luz tarda 8 minutos en llegar del Sol a la Tierra… y más de 4 horas en llegar a Neptuno. Y eso que el sistema solar es solo el jardín delantero del universo.",wow:"Si el Sol fuera una pelota de baloncesto, la Tierra sería un grano de pimienta a 26 metros… y Neptuno, otro grano a 780 metros.",now:"Ninguna sonda ha salido aún de la nube de Oort: la Voyager 1 tardará ~300 años en llegar a ella.",scene:"solar"}],
-  test:[
-   {type:"choice",question:"¿Cuál es el planeta más grande del Sistema Solar?",options:["Júpiter","Saturno","Tierra","Neptuno"],answer:0},
-   {type:"choice",question:"¿Qué luna con océano oculto estudiará Europa Clipper?",options:["Europa","Titán","Fobos","La nuestra"],answer:0},
-   {type:"choice",question:"¿Qué asteroide pasará muy cerca de la Tierra en 2029?",options:["Apofis","Bennu","Halley","Vesta"],answer:0},
-   {type:"order",question:"Ordena los planetas rocosos desde el Sol:",items:["Marte","Mercurio","Tierra","Venus"],correctOrder:["Mercurio","Venus","Tierra","Marte"]}]},
- {id:4,title:"Estrellas y galaxias",icon:"✨",hero:null,tag:"Ciudades de estrellas",
-  steps:[
-   {icon:"🌡️",t:"Fábricas de luz",text:"Una estrella es una bola de gas que produce energía por fusión nuclear. Su color delata su temperatura: rojas ~3.000 °C, amarillas ~5.500 °C (el Sol), azules +30.000 °C.",wow:"La luz que te da una bombilla… viene de una estrella. La de tu comida, también. Todo es energía solar disfrazada.",scene:"stars"},
-   {icon:"🌌",t:"Galaxias: ciudades de estrellas",text:"Las estrellas se agrupan en galaxias: miles de millones de soles, gas y polvo unidos por gravedad. Las hay espirales, elípticas e irregulares. En el universo observable hay ~2 billones.",wow:"Andrómeda se ve a simple vista desde un cielo oscuro: es lo más lejos que puedes ver sin telescopio (2,5 millones de años luz).",scene:"galaxy"},
-   {icon:"🔭",t:"JWST: la máquina del tiempo",text:"El telescopio James Webb mira en infrarrojo y ve galaxias tal como eran hace miles de millones de años. Cada récord que rompe nos acerca más al Big Bang.",wow:"Ver lejos = ver al pasado. Cuando Webb ve una galaxia lejana, la está viendo de bebé.",now:"En enero de 2026 JWST confirmó a MoM-z14 como la galaxia más lejana: la vemos como era solo 280 millones de años después del Big Bang, y es sorprendentemente brillante.",scene:"galaxy"},
-   {icon:"🕳️",t:"El corazón de la Vía Láctea",text:"Nuestra galaxia es una espiral de ~200.000 millones de estrellas. En su centro vive Sagitario A*, un agujero negro de 4 millones de masas solares fotografiado en 2022.",wow:"El Sol tarda 230 millones de años en dar una vuelta a la galaxia: solo hemos completado ~20 'años galácticos'.",scene:"galaxy"}],
-  test:[
-   {type:"choice",question:"¿De qué color son las estrellas MÁS calientes?",options:["Azules","Rojas","Amarillas","Verdes"],answer:0},
-   {type:"choice",question:"¿Cómo se llama la galaxia más lejana confirmada por JWST (2026)?",options:["MoM-z14","Andrómeda","GN-z11","El Sombrero"],answer:0},
-   {type:"choice",question:"¿Qué hay en el centro de la Vía Láctea?",options:["Un agujero negro supermasivo","Una estrella gigante","Nada","Un planeta"],answer:0},
-   {type:"order",question:"Ordena de MENOR a MAYOR tamaño:",items:["Vía Láctea","Tierra","Sistema Solar","Universo"],correctOrder:["Tierra","Sistema Solar","Vía Láctea","Universo"]}]},
- {id:5,title:"Al borde: Voyager y el universo",icon:"📡",hero:HERO.voyager,tag:"El viaje más largo de la humanidad",
-  steps:[
-   {icon:"✨",t:"Medir el cosmos",text:"El espacio es tan grande que los kilómetros no sirven: usamos el año luz, la distancia que recorre la luz en un año (~9,46 billones de km). Próxima Centauri está a 4,24 años luz.",wow:"Cuando miras las estrellas, literalmente miras al pasado: su luz tarda años en llegar.",scene:"stars"},
-   {icon:"📡",t:"Voyager: 49 años de viaje",text:"Lanzada en 1977, la Voyager 1 es el objeto humano más lejano: ~26.000 millones de km, ya en el espacio interestelar. Lleva un disco de oro con saludos en 55 idiomas y música de la Tierra.",wow:"Viaja a ~60.000 km/h y aun así tarda 9 meses en recorrer la distancia que la luz cubre en 1 día.",now:"En noviembre de 2026, Voyager 1 será el primer objeto humano a 1 día-luz de la Tierra: su señal tardará 24 HORAS en llegarnos.",scene:"voyager"},
-   {icon:"🕸️",t:"La red cósmica",text:"Las galaxias se agrupan en cúmulos, y los cúmulos en supercúmulos unidos por filamentos: la red cósmica. Nosotros vivimos en Laniakea, 'cielo inmenso' en hawaiano.",wow:"Laniakea mide 520 millones de años luz y contiene ~100.000 galaxias… y fluye entera hacia el misterioso Gran Atractor.",scene:"web"},
-   {icon:"🌐",t:"El universo observable",text:"Solo vemos la burbuja cuya luz ha tenido tiempo de llegarnos desde el Big Bang: 93.000 millones de años luz de diámetro, ~2 billones de galaxias. Más allá… es un misterio.",wow:"El 95% del universo es materia y energía oscuras: no sabemos qué son. En serio.",scene:"universe"}],
-  test:[
-   {type:"choice",question:"¿Qué es un año luz?",options:["La distancia que recorre la luz en un año","300.000 km","Un año normal","La distancia a la Luna"],answer:0},
-   {type:"choice",question:"¿Qué hito alcanzará Voyager 1 en noviembre de 2026?",options:["Estar a 1 día-luz de la Tierra","Volver a casa","Llegar a Marte","Apagarse"],answer:0},
-   {type:"choice",question:"¿Cuántos años tiene el universo?",options:["13.800 millones","4.500 millones","1 millón","Infinito"],answer:0},
-   {type:"order",question:"Ordena de más CERCANO a más LEJANO:",items:["Próxima Centauri","Luna","Andrómeda","Sol"],correctOrder:["Luna","Sol","Próxima Centauri","Andrómeda"]}]},
- {id:6,title:"Los grandes misterios",icon:"🕳️",hero:HERO.bh,tag:"Lo que la ciencia aún no explica",
-  steps:[
-   {icon:"🕳️",t:"Agujeros negros",text:"Cuando una estrella muy masiva muere, su núcleo colapsa en una región con gravedad tan fuerte que ni la luz escapa. En el centro de casi cada galaxia hay uno supermasivo.",wow:"En 2019 fotografiamos el primero (M87*); en 2022, el nuestro: Sagitario A*. Una 'foto' hecha con telescopios de todo el planeta a la vez.",scene:"blackhole"},
-   {icon:"🌑",t:"El lado oscuro",text:"La materia normal (estrellas, planetas, tú) es solo el 5% del universo. El 27% es materia oscura (no la vemos, pero su gravedad sujeta las galaxias) y el 68% energía oscura, que acelera la expansión.",wow:"Sabemos que la materia oscura existe por cómo giran las galaxias… pero nadie la ha detectado jamás.",scene:"blackhole"},
-   {icon:"💥",t:"El Big Bang y su eco",text:"Hace 13.800 millones de años todo el universo observable estaba en un estado extremadamente caliente y denso, y empezó a expandirse. Ese eco aún nos llega: la radiación cósmica de fondo.",wow:"El universo no explotó EN el espacio: explotó EL espacio. Y sigue expandiéndose cada vez más rápido.",scene:"universe"},
-   {icon:"👽",t:"¿Estamos solos?",text:"JWST ya analiza atmósferas de exoplanetas (planetas de otras estrellas) buscando biofirmas: gases como metano o CO₂ que podrían delatar vida. Hay miles de exoplanetas confirmados.",wow:"Solo en nuestra galaxia hay más planetas que estrellas: estadísticamente, la vida tiene muchas oportunidades.",now:"En 2026 JWST sigue cazando atmósferas de exoplanetas rocosos en zonas habitables: la búsqueda de biofirmas está en marcha.",scene:"stars"}],
-  test:[
-   {type:"choice",question:"¿Qué es un agujero negro?",options:["Una región con gravedad tan fuerte que ni la luz escapa","Un agujero en el suelo","Una nube oscura","Una estrella fría"],answer:0},
-   {type:"choice",question:"¿Qué porcentaje del universo es materia normal?",options:["El 5%","El 50%","El 95%","El 100%"],answer:0},
-   {type:"choice",question:"¿Cómo se llama el 'eco' del Big Bang?",options:["Radiación cósmica de fondo","Un trueno","El viento solar","Una aurora"],answer:0},
-   {type:"choice",question:"¿Qué telescopio analiza atmósferas de exoplanetas buscando vida?",options:["JWST","Hubble","Voyager","Uno de juguete"],answer:0}]}
-];
-
-/* ================= DOM ================= */
-const mainContent=document.getElementById('main-content'),actionBar=document.getElementById('action-bar'),
-checkBtn=document.getElementById('check-btn'),xpDisplay=document.getElementById('xp-display'),
-streakDisplay=document.getElementById('streak-display'),app=document.getElementById('app'),
-exploreView=document.getElementById('explore-view');
-
-/* ================= UTILS ================= */
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function updateHeader(){ xpDisplay.textContent=state.xp; streakDisplay.textContent=state.streak; }
-function maxStars(){ return LESSONS.length*3; }
-function totalStars(){ return Object.values(state.lessons).reduce((a,l)=>a+(l.stars||0),0); }
-function createStars(){
-  const c=document.getElementById('star-container');c.innerHTML='';
-  for(let i=0;i<40;i++){
-    const s=document.createElement('div');s.className='star';
-    s.style.width=s.style.height=(1+Math.random()*2.5)+'px';
-    s.style.top=Math.random()*100+'%';s.style.left=Math.random()*100+'%';
-    s.style.animationDelay=Math.random()*3+'s';c.appendChild(s);
+  const av=document.getElementById('header-avatar');
+  if(av){
+    if(Auth.registered()){av.textContent=state.avatar||Auth.name()[0].toUpperCase();av.classList.add('border-green-400');}
+    else{av.textContent=state.avatar||'👤';av.classList.remove('border-green-400');}
   }
-}
-function toast(msg){
-  const t=document.createElement('div');
-  t.className='fixed top-16 left-1/2 -translate-x-1/2 z-50 glass px-4 py-2 rounded-full text-xs font-bold text-cyan-200 pop-in border border-cyan-400/30 shadow-lg';
-  t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2400);
 }
 
 /* ================= VISTAS PRINCIPALES ================= */
@@ -310,7 +210,7 @@ function showTab(t){
   updateTabUI();renderCurrentView();
 }
 function updateTabUI(){
-  ['learn','retos','explore'].forEach(k=>{
+  ['learn','tests','explore'].forEach(k=>{
     const b=document.getElementById('tab-'+k);if(!b)return;
     if(state.tab===k){b.className='flex-1 py-2.5 flex flex-col items-center gap-0.5 text-xs font-extrabold text-cyan-400 relative';}
     else{b.className='flex-1 py-2.5 flex flex-col items-center gap-0.5 text-xs font-extrabold text-slate-400 hover:text-slate-200 relative';}
@@ -327,31 +227,32 @@ function renderCurrentView(){
   if(state.view==='home'){
     actionBar.classList.add('hidden');
     if(state.tab==='learn')renderLearnHome();
-    else if(state.tab==='retos')renderRetosHome();
+    else if(state.tab==='tests')renderTestsHome();
   }
 }
 
-/* ================= APRENDER (RUTA DE LECCIONES & TEST DESBLOQUEABLES) ================= */
+/* ================= PESTAÑA 1: LECCIONES (APRENDER) ================= */
 function renderLearnHome(){
   let html=`
   <div class="space-y-4 pb-6">
     <div class="glass rounded-2xl p-4 bg-gradient-to-br from-indigo-950/70 to-slate-900/80 border border-indigo-500/30">
       <div class="flex items-center justify-between mb-2">
-        <span class="text-xs font-extrabold uppercase tracking-widest text-cyan-300 font-display">🚀 Tu Camino Astronómico</span>
+        <span class="text-xs font-extrabold uppercase tracking-widest text-cyan-300 font-display">📖 Lecciones de Astrofísica</span>
         <span class="text-xs font-bold text-slate-400">${totalStars()} de ${maxStars()} ⭐</span>
       </div>
       <div class="w-full bg-slate-800 h-3 rounded-full overflow-hidden p-0.5 border border-white/10">
         <div class="bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 h-full rounded-full progress-fill" style="width:${(totalStars()/maxStars())*100}%"></div>
       </div>
+      <p class="text-xs text-slate-300 mt-2">Lee y completa cada lección para desbloquear su Test correspondiente en la pestaña <b>Tests 🎯</b>.</p>
     </div>
     <div class="space-y-3">`;
 
-  LESSONS.forEach((l,idx)=>{
+  LESSONS.forEach((l)=>{
     const prog=lessonProg(l.id),unlocked=lessonUnlocked(l.id);
     const stars='⭐'.repeat(prog.stars||0)+'☆'.repeat(3-(prog.stars||0));
     html+=`
     <div onclick="${unlocked?`openLesson(${l.id})`:''}" class="glass rounded-2xl p-4 transition-all duration-200 ${unlocked?'cursor-pointer hover:border-indigo-400/60 hover:bg-white/10 active:scale-[0.99]':'opacity-55 cursor-not-allowed'} relative overflow-hidden">
-      ${!unlocked?'<div class="absolute inset-0 bg-slate-950/80 backdrop-blur-[2px] z-10 flex items-center justify-center font-bold text-xs text-slate-400 gap-2"><span>🔒 Bloqueado</span><span class="text-[10px] text-slate-500">(Completa la lección anterior)</span></div>':''}
+      ${!unlocked?'<div class="absolute inset-0 bg-slate-950/80 backdrop-blur-[2px] z-10 flex items-center justify-center font-bold text-xs text-slate-400 gap-2"><span>🔒 Bloqueado</span><span class="text-[10px] text-slate-500">(Supera el test anterior)</span></div>':''}
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-3">
           <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-2xl font-display font-bold">${l.icon}</div>
@@ -359,20 +260,251 @@ function renderLearnHome(){
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300">${l.tag}</span>
             <h3 class="font-display font-bold text-base text-white leading-tight">${l.title}</h3>
             <div class="flex items-center gap-2 mt-1">
-              <span class="text-xs text-slate-400">${l.steps.length} pasos</span>
-              <span class="text-[10px] px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold border border-indigo-500/30">🎯 Test Final</span>
+              <span class="text-xs text-slate-400">${l.steps.length} módulos</span>
+              ${prog.read ? '<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">✓ Leída</span>' : '<span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30">📖 Pendiente de leer</span>'}
             </div>
           </div>
         </div>
         <div class="text-right">
           <div class="text-xs tracking-tighter">${stars}</div>
-          ${prog.testDone?'<span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-green-500/20 text-green-300 border border-green-400/30">COMPLETADA</span>':''}
+          ${prog.testDone?'<span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-green-500/20 text-green-300 border border-green-400/30">TEST APROBADO</span>':''}
         </div>
       </div>
     </div>`;
   });
   html+=`</div></div>`;
   mainContent.innerHTML=html;
+}
+
+/* ================= APRENDER (Detalle de Lección) ================= */
+let currentLesson=null,currentStepIdx=0;
+window.openLesson=function(id){
+  currentLesson=LESSONS.find(l=>l.id===id);currentStepIdx=0;
+  state.view='step';renderLessonStep();
+};
+function renderLessonStep(){
+  const L=currentLesson,S=L.steps[currentStepIdx],total=L.steps.length;
+  let html=`
+  <div class="space-y-4 pb-4">
+    <div class="flex items-center justify-between">
+      <button onclick="showTab('learn')" class="text-xs font-bold text-slate-400 hover:text-white flex items-center gap-1">← Lecciones</button>
+      <div class="text-xs font-bold text-cyan-300 font-display font-bold">${L.icon} ${L.title}</div>
+      <span class="text-xs text-slate-400 font-bold">${currentStepIdx+1} / ${total}</span>
+    </div>
+    <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+      <div class="bg-gradient-to-r from-indigo-500 to-cyan-400 h-full progress-fill" style="width:${((currentStepIdx+1)/total)*100}%"></div>
+    </div>`;
+
+  if(currentStepIdx===0&&L.hero){
+    html+=`<div class="rounded-2xl overflow-hidden border border-white/10 shadow-lg"><img src="${L.hero}" class="w-full h-44 object-cover"></div>`;
+  }
+  if(S.scene){
+    html+=`
+    <div class="glass rounded-2xl p-2 border border-cyan-500/30">
+      <div id="mini-holder" class="w-full h-48 rounded-xl overflow-hidden relative">
+        <div class="absolute bottom-2 left-2 z-10 pointer-events-none px-2 py-0.5 rounded-md glass text-[9px] font-extrabold text-cyan-200">🖱️ Arrastra en 3D</div>
+      </div>
+    </div>`;
+  }
+  html+=`
+    <div class="glass rounded-2xl p-4 space-y-3">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">${S.icon}</span>
+        <h3 class="font-display font-bold text-lg text-white">${S.t}</h3>
+      </div>
+      <p class="text-sm text-slate-200 leading-relaxed">${S.text}</p>
+      ${S.wow?`<div class="bg-indigo-500/10 border border-indigo-400/30 rounded-xl p-3 text-xs text-indigo-200"><b>💡 Curiosidad:</b> ${S.wow}</div>`:''}
+      ${S.now?`<div class="bg-green-500/10 border border-green-400/30 rounded-xl p-3 text-xs text-green-200"><b>🔥 Agosto 2026:</b> ${S.now}</div>`:''}
+    </div>
+    <div class="flex gap-2 pt-2">
+      ${currentStepIdx>0?`<button onclick="prevStep()" class="flex-1 py-3 rounded-xl font-display font-bold text-sm glass border-b-4 border-black/40 btn-option">◀ Anterior</button>`:''}
+      <button onclick="nextStep()" class="flex-1 py-3 rounded-xl font-display font-bold text-sm uppercase tracking-wide btn-option btn-primary text-white shadow-[0_4px_0_#15803d]">${currentStepIdx<total-1?'Siguiente ▶':'Completar Lección 🚀'}</button>
+    </div>
+  </div>`;
+  mainContent.innerHTML=html;
+  if(S.scene)setTimeout(()=>miniMount(S.scene),50);
+}
+window.nextStep=function(){
+  if(currentStepIdx<currentLesson.steps.length-1){
+    currentStepIdx++;renderLessonStep();
+  } else {
+    finishLessonReading();
+  }
+};
+window.prevStep=function(){ if(currentStepIdx>0){currentStepIdx--;renderLessonStep();} };
+
+function finishLessonReading(){
+  const prog=lessonProg(currentLesson.id);
+  prog.read=true;
+  persist();
+  toast(`📖 ¡Lección ${currentLesson.id} leída! Test desbloqueado en la pestaña Tests 🎯`);
+
+  mainContent.innerHTML=`
+  <div class="glass rounded-2xl p-6 text-center space-y-4 pop-in">
+    <div class="text-5xl animate-float">🎉</div>
+    <h2 class="font-display font-bold text-2xl text-white">¡Lección Completada!</h2>
+    <p class="text-sm text-slate-300">Has leído todos los módulos de <b>${currentLesson.title}</b>.</p>
+    <div class="p-3 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold">
+      🔓 El Test Final de esta lección ya está DESBLOQUEADO.
+    </div>
+    <div class="space-y-2 pt-2">
+      <button onclick="startTestForLesson(${currentLesson.id})" class="w-full py-3 rounded-xl font-display font-bold text-base uppercase tracking-wide btn-option btn-primary text-white shadow-[0_4px_0_#15803d]">Ir a hacer el Test Ahora 🎯</button>
+      <button onclick="showTab('learn')" class="w-full py-2.5 rounded-xl font-extrabold text-xs glass border-b-4 border-black/40 btn-option">Volver a Lecciones 📖</button>
+    </div>
+  </div>`;
+}
+
+/* ================= PESTAÑA 2: TESTS (DESBLOQUEABLES TRAS LA LECCIÓN) ================= */
+function renderTestsHome(){
+  let html=`
+  <div class="space-y-4 pb-6">
+    <div class="glass rounded-2xl p-4 bg-gradient-to-br from-cyan-950/70 to-slate-900/80 border border-cyan-500/30">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-extrabold uppercase tracking-widest text-cyan-300 font-display">🎯 Centro de Tests y Exámenes</span>
+        <span class="text-xs font-bold text-slate-400">${totalStars()} / ${maxStars()} ⭐</span>
+      </div>
+      <p class="text-xs text-slate-300">Los tests se desbloquean al <b>completar la lectura de su lección</b> en la pestaña Lecciones. Supera cada test para obtener XP ⚡ y avanzar.</p>
+    </div>
+    <div class="space-y-3">`;
+
+  LESSONS.forEach((l)=>{
+    const prog=lessonProg(l.id),lUnlocked=lessonUnlocked(l.id),tUnlocked=testUnlocked(l.id);
+    const stars='⭐'.repeat(prog.stars||0)+'☆'.repeat(3-(prog.stars||0));
+
+    html+=`
+    <div class="glass rounded-2xl p-4 transition-all duration-200 ${tUnlocked?'hover:border-cyan-400/60 hover:bg-white/10':'opacity-60'} relative overflow-hidden">
+      ${!lUnlocked ? 
+        `<div class="absolute inset-0 bg-slate-950/85 backdrop-blur-[2px] z-10 flex flex-col items-center justify-center font-bold text-xs text-slate-400 p-2 text-center"><span>🔒 Bloqueado</span><span class="text-[10px] text-slate-500 font-normal mt-0.5">Supera el test de la lección anterior</span></div>` :
+        (!tUnlocked ? 
+          `<div class="absolute inset-0 bg-slate-950/85 backdrop-blur-[2px] z-10 flex flex-col items-center justify-center font-bold text-xs text-cyan-300 p-2 text-center"><span>🔒 Test Bloqueado</span><span class="text-[10px] text-slate-300 font-normal mt-0.5">Lee primero la lección "${l.title}" en la pestaña Lecciones 📖</span></div>` : '')
+      }
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-2xl font-display font-bold">${l.icon}</div>
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300">Test · Lección ${l.id}</span>
+            <h3 class="font-display font-bold text-base text-white leading-tight">${l.title}</h3>
+            <div class="text-xs text-slate-400 mt-1">${l.test.length} preguntas de astrofísica</div>
+          </div>
+        </div>
+        <div class="text-right shrink-0">
+          <div class="text-xs tracking-tighter mb-1">${stars}</div>
+          ${tUnlocked ? `<button onclick="startTestForLesson(${l.id})" class="px-3 py-1.5 rounded-xl ${prog.testDone?'bg-indigo-600 text-white':'bg-gradient-to-r from-emerald-500 to-green-600 text-white'} font-extrabold text-xs shadow-lg hover:scale-105 active:scale-95 transition-all">${prog.testDone?'⭐ Repetir':'🎯 Hacer Test'}</button>` : ''}
+        </div>
+      </div>
+    </div>`;
+  });
+
+  html+=`</div></div>`;
+  mainContent.innerHTML=html;
+}
+
+/* ================= EJECUCIÓN DE TEST ================= */
+let testIdx=0,testScore=0,selectedOption=null,userOrder=[];
+window.startTestForLesson=function(id){
+  currentLesson=LESSONS.find(l=>l.id===id);
+  state.view='test';testIdx=0;testScore=0;
+  quiz=shuffle([...currentLesson.test]);
+  renderTestQuestion();
+};
+
+function renderTestQuestion(){
+  const Q=quiz[testIdx],total=quiz.length;
+  selectedOption=null;
+  let html=`
+  <div class="space-y-4 pb-4">
+    <div class="flex items-center justify-between">
+      <span class="text-xs font-bold text-cyan-300 uppercase tracking-widest font-display">🎯 Test Final · Pregunta ${testIdx+1}/${total}</span>
+      <span class="text-xs text-slate-400 font-bold">${currentLesson.title}</span>
+    </div>
+    <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+      <div class="bg-indigo-500 h-full progress-fill" style="width:${((testIdx+1)/total)*100}%"></div>
+    </div>
+    <div class="glass rounded-2xl p-4">
+      <h3 class="font-display font-bold text-base text-white mb-4">${Q.question}</h3>`;
+
+  if(Q.type==='choice'){
+    html+=`<div class="space-y-2">`;
+    Q.options.forEach((opt,i)=>{
+      html+=`<button onclick="selectChoice(${i})" id="opt-${i}" class="w-full p-3 text-left rounded-xl glass text-sm font-bold text-slate-200 hover:bg-white/10 transition-all border border-white/10 btn-option">${opt}</button>`;
+    });
+    html+=`</div>`;
+  } else if(Q.type==='order'){
+    if(!userOrder.length||userOrder.length!==Q.items.length)userOrder=[...Q.items];
+    html+=`<p class="text-xs text-slate-400 mb-2">Toca las flechas para ordenar de PRIMERO a ÚLTIMO:</p><div class="space-y-2">`;
+    userOrder.forEach((item,i)=>{
+      html+=`
+      <div class="flex items-center justify-between p-3 rounded-xl glass border border-white/10">
+        <span class="text-sm font-bold text-slate-200">${i+1}. ${item}</span>
+        <div class="flex gap-1">
+          <button onclick="moveOrder(${i},-1)" class="w-8 h-8 rounded-lg bg-slate-800 border border-white/10 text-xs font-bold ${i===0?'opacity-30':''}" ${i===0?'disabled':''}>▲</button>
+          <button onclick="moveOrder(${i},1)" class="w-8 h-8 rounded-lg bg-slate-800 border border-white/10 text-xs font-bold ${i===userOrder.length-1?'opacity-30':''}" ${i===userOrder.length-1?'disabled':''}>▼</button>
+        </div>
+      </div>`;
+    });
+    html+=`</div>`;
+  }
+  html+=`</div></div>`;
+  mainContent.innerHTML=html;
+  actionBar.classList.remove('hidden');
+  checkBtn.disabled=(Q.type==='choice');
+}
+window.selectChoice=function(i){
+  selectedOption=i;
+  const Q=quiz[testIdx];
+  Q.options.forEach((_,idx)=>{
+    const el=document.getElementById('opt-'+idx);
+    if(idx===i)el.className='w-full p-3 text-left rounded-xl text-sm font-bold btn-selected btn-option';
+    else el.className='w-full p-3 text-left rounded-xl glass text-sm font-bold text-slate-200 border border-white/10 btn-option';
+  });
+  checkBtn.disabled=false;
+};
+window.moveOrder=function(i,dir){
+  const j=i+dir;if(j<0||j>=userOrder.length)return;
+  [userOrder[i],userOrder[j]]=[userOrder[j],userOrder[i]];
+  renderTestQuestion();
+};
+function handleCheckAnswer(){
+  const Q=quiz[testIdx];let correct=false;
+  if(Q.type==='choice'){
+    correct=(selectedOption===Q.answer);
+  } else if(Q.type==='order'){
+    correct=JSON.stringify(userOrder)===JSON.stringify(Q.correctOrder);
+  }
+  if(correct)testScore++;
+  if(testIdx<quiz.length-1){
+    testIdx++;renderTestQuestion();
+  } else {
+    finishTest();
+  }
+}
+function finishTest(){
+  actionBar.classList.add('hidden');
+  const pct=testScore/quiz.length;
+  let stars=1; if(pct>=0.75)stars=2; if(pct===1)stars=3;
+  const xpEarned=stars*30;
+  state.xp+=xpEarned;
+  const prog=lessonProg(currentLesson.id);
+  prog.testDone=true;
+  if(stars>(prog.stars||0))prog.stars=stars;
+  persist();updateHeader();
+
+  const nextLessonAvailable = LESSONS.find(l => l.id === currentLesson.id + 1);
+
+  mainContent.innerHTML=`
+  <div class="glass rounded-2xl p-6 text-center space-y-4 pop-in">
+    <div class="text-5xl animate-float">${stars===3?'🏆':stars===2?'🎉':'👍'}</div>
+    <h2 class="font-display font-bold text-2xl text-white">¡Test completado!</h2>
+    <p class="text-sm text-slate-300">Aciertos: <b>${testScore} / ${quiz.length}</b></p>
+    <div class="text-3xl tracking-widest">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+    <div class="inline-block px-4 py-2 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-300 font-extrabold text-sm">
+      +${xpEarned} XP ⚡
+    </div>
+    <div class="space-y-2 pt-2">
+      ${nextLessonAvailable ? `<button onclick="showTab('learn')" class="w-full py-3 rounded-xl font-display font-bold text-base uppercase tracking-wide btn-option btn-primary text-white shadow-[0_4px_0_#15803d]">Ir a la Lección ${nextLessonAvailable.id} 🚀</button>` : ''}
+      <button onclick="showTab('tests')" class="w-full py-2.5 rounded-xl font-extrabold text-xs glass border-b-4 border-black/40 btn-option">Volver a Tests 🎯</button>
+    </div>
+  </div>`;
 }
 
 /* ================= APRENDER (Detalle) ================= */

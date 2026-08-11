@@ -49,11 +49,10 @@
     <div class="flex items-center gap-2 cursor-pointer" onclick="showTab('learn')">
       <span class="text-2xl">🪐</span>
       <h1 class="font-display font-bold text-lg tracking-tight">Astro<span class="neon-text">Lingo</span></h1>
-      <button onclick="openProfile('account')" id="auth-chip" class="ml-1 px-2 py-0.5 rounded-full glass text-[9px] font-extrabold text-cyan-200 hover:border-cyan-400">👽 Invitado · Regístrate</button>
     </div>
     <div class="flex items-center gap-2">
-      <button onclick="openProfile('stats')" class="flex items-center gap-1 text-amber-400 font-extrabold text-sm hover:scale-105 transition-transform glass px-2 py-1 rounded-xl">⚡ <span id="xp-display">0</span></button>
-      <button onclick="openProfile('stats')" class="flex items-center gap-1 text-rose-400 font-extrabold text-sm hover:scale-105 transition-transform glass px-2 py-1 rounded-xl">🔥 <span id="streak-display">1</span></button>
+      <button onclick="openProfile('stats')" class="flex items-center gap-1 text-amber-400 font-extrabold text-sm hover:scale-105 transition-transform glass px-2.5 py-1 rounded-xl">⚡ <span id="xp-display">0</span></button>
+      <button onclick="openProfile('stats')" class="flex items-center gap-1 text-rose-400 font-extrabold text-sm hover:scale-105 transition-transform glass px-2.5 py-1 rounded-xl">🔥 <span id="streak-display">1</span></button>
       <button onclick="openProfile('account')" id="header-avatar" class="w-9 h-9 rounded-full glass text-base flex items-center justify-center border-2 border-white/20 hover:scale-105 transition-transform">👤</button>
     </div>
   </header>
@@ -74,7 +73,7 @@
       </div>
       <div class="flex flex-col gap-2 pointer-events-auto">
         <button id="tour-btn" class="px-3 py-2 rounded-xl glass text-xs font-extrabold text-white hover:bg-white/10">▶ Tour</button>
-        <button onclick="showTab('learn')" class="px-3 py-2 rounded-xl glass text-xs font-extrabold text-white hover:bg-white/10">← Aprender</button>
+        <button onclick="showTab('learn')" class="px-3 py-2 rounded-xl glass text-xs font-extrabold text-white hover:bg-white/10">← Lecciones</button>
       </div>
     </div>
     <div class="absolute bottom-0 inset-x-0 z-10 p-2 sm:p-3 pt-12 bg-gradient-to-t from-black/90 via-black/40 to-transparent pointer-events-none space-y-2">
@@ -99,17 +98,17 @@
     <button id="check-btn" class="w-full py-3 rounded-xl font-display font-bold text-lg uppercase tracking-wide btn-option btn-primary text-white shadow-[0_4px_0_#15803d]" disabled>Comprobar</button>
   </div>
 
-  <!-- NAVEGACIÓN INFERIOR -->
+  <!-- NAVEGACIÓN INFERIOR (3 PESTAÑAS: LECCIONES, TESTS, EXPLORAR 3D) -->
   <nav id="bottom-nav" class="flex border-t border-white/10 bg-slate-950">
     <button id="tab-learn" onclick="showTab('learn')" class="flex-1 py-2.5 flex flex-col items-center gap-0.5 text-xs font-extrabold">
-      <span class="text-xl">📖</span><span>Aprender</span>
+      <span class="text-xl">📖</span><span>Lecciones</span>
     </button>
-    <button id="tab-retos" onclick="showTab('retos')" class="flex-1 py-2.5 flex flex-col items-center gap-0.5 text-xs font-extrabold">
-      <span class="text-xl">🎯</span><span>Retos</span>
+    <button id="tab-tests" onclick="showTab('tests')" class="flex-1 py-2.5 flex flex-col items-center gap-0.5 text-xs font-extrabold">
+      <span class="text-xl">🎯</span><span>Tests</span>
     </button>
     <button id="tab-explore" onclick="showTab('explore')" class="flex-1 py-2.5 flex flex-col items-center gap-0.5 text-xs font-extrabold relative">
       <span class="text-xl">🚀</span><span>Explorar</span>
-      <span class="absolute top-1 right-[20%] px-1.5 py-0.5 rounded bg-cyan-400 text-[8px] text-slate-950 font-extrabold">3D</span>
+      <span class="absolute top-1 right-[15%] px-1.5 py-0.5 rounded bg-cyan-400 text-[8px] text-slate-950 font-extrabold">3D</span>
     </button>
   </nav>
 </div>
@@ -133,8 +132,9 @@ if(firebaseReady){try{firebase.initializeApp(FIREBASE_CONFIG);fbAuth=firebase.au
 const AVATARS = ['👨‍🚀', '👩‍🚀', '👽', '🚀', '🛰️', '🪐', '☄️', '🛸', '🌌', '⭐'];
 let state={view:'home',tab:'learn',xp:0,streak:1,lastDay:null,lessons:{},avatar:'👨‍🚀',claimedRetos:{}};
 let quiz=null;
-function lessonProg(id){ if(!state.lessons[id])state.lessons[id]={steps:0,testDone:false,stars:0}; return state.lessons[id]; }
+function lessonProg(id){ if(!state.lessons[id])state.lessons[id]={read:false,testDone:false,stars:0}; return state.lessons[id]; }
 const lessonUnlocked=id=>id===1||lessonProg(id-1).testDone;
+const testUnlocked=id=>lessonProg(id).read||lessonProg(id).testDone;
 
 /* ================= PERSISTENCIA ================= */
 function dataKey(){ return 'al_data_'+(Auth.uid()||'guest'); }
@@ -196,12 +196,14 @@ const Auth={
   restoreLocal(){ try{const u=JSON.parse(localStorage.getItem('al_user')||'null'); if(u)this.user=u; }catch(e){} if(!this.user)this.user={uid:'guest',displayName:'Invitado'}; loadDataLocal(); }
 };
 function updateAuthChip(){
-  const chip=document.getElementById('auth-chip'),av=document.getElementById('header-avatar');
-  if(Auth.registered()){chip.textContent='☁️ '+(Auth.name());av.textContent=state.avatar||Auth.name()[0].toUpperCase();av.classList.add('border-green-400');}
-  else{chip.textContent='👽 Invitado · Regístrate';av.textContent=state.avatar||'👤';av.classList.remove('border-green-400');}
+  const av=document.getElementById('header-avatar');
+  if(av){
+    if(Auth.registered()){av.textContent=state.avatar||Auth.name()[0].toUpperCase();av.classList.add('border-green-400');}
+    else{av.textContent=state.avatar||'👤';av.classList.remove('border-green-400');}
+  }
 }
 
-/* ================= LECCIONES ================= */
+/* ================= LECCIONES & DATOS ================= */
 const HERO={
  moon:'https://image.qwenlm.ai/public_source/3fb8701a-d9e7-41d8-9b02-6513c343669c/1e1f4b306-4777-4b8a-bd3a-4de4161ab38a.png',
  ship:'https://image.qwenlm.ai/public_source/3fb8701a-d9e7-41d8-9b02-6513c343669c/19fd8d080-3345-4985-94ed-58e1accecc5d.png',
@@ -310,7 +312,7 @@ function showTab(t){
   updateTabUI();renderCurrentView();
 }
 function updateTabUI(){
-  ['learn','retos','explore'].forEach(k=>{
+  ['learn','tests','explore'].forEach(k=>{
     const b=document.getElementById('tab-'+k);if(!b)return;
     if(state.tab===k){b.className='flex-1 py-2.5 flex flex-col items-center gap-0.5 text-xs font-extrabold text-cyan-400 relative';}
     else{b.className='flex-1 py-2.5 flex flex-col items-center gap-0.5 text-xs font-extrabold text-slate-400 hover:text-slate-200 relative';}
@@ -327,31 +329,32 @@ function renderCurrentView(){
   if(state.view==='home'){
     actionBar.classList.add('hidden');
     if(state.tab==='learn')renderLearnHome();
-    else if(state.tab==='retos')renderRetosHome();
+    else if(state.tab==='tests')renderTestsHome();
   }
 }
 
-/* ================= APRENDER (RUTA DE LECCIONES & TEST DESBLOQUEABLES) ================= */
+/* ================= PESTAÑA 1: LECCIONES (APRENDER) ================= */
 function renderLearnHome(){
   let html=`
   <div class="space-y-4 pb-6">
     <div class="glass rounded-2xl p-4 bg-gradient-to-br from-indigo-950/70 to-slate-900/80 border border-indigo-500/30">
       <div class="flex items-center justify-between mb-2">
-        <span class="text-xs font-extrabold uppercase tracking-widest text-cyan-300 font-display">🚀 Tu Camino Astronómico</span>
+        <span class="text-xs font-extrabold uppercase tracking-widest text-cyan-300 font-display">📖 Lecciones de Astrofísica</span>
         <span class="text-xs font-bold text-slate-400">${totalStars()} de ${maxStars()} ⭐</span>
       </div>
       <div class="w-full bg-slate-800 h-3 rounded-full overflow-hidden p-0.5 border border-white/10">
         <div class="bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 h-full rounded-full progress-fill" style="width:${(totalStars()/maxStars())*100}%"></div>
       </div>
+      <p class="text-xs text-slate-300 mt-2">Lee y completa cada lección para desbloquear su Test correspondiente en la pestaña <b>Tests 🎯</b>.</p>
     </div>
     <div class="space-y-3">`;
 
-  LESSONS.forEach((l,idx)=>{
+  LESSONS.forEach((l)=>{
     const prog=lessonProg(l.id),unlocked=lessonUnlocked(l.id);
     const stars='⭐'.repeat(prog.stars||0)+'☆'.repeat(3-(prog.stars||0));
     html+=`
     <div onclick="${unlocked?`openLesson(${l.id})`:''}" class="glass rounded-2xl p-4 transition-all duration-200 ${unlocked?'cursor-pointer hover:border-indigo-400/60 hover:bg-white/10 active:scale-[0.99]':'opacity-55 cursor-not-allowed'} relative overflow-hidden">
-      ${!unlocked?'<div class="absolute inset-0 bg-slate-950/80 backdrop-blur-[2px] z-10 flex items-center justify-center font-bold text-xs text-slate-400 gap-2"><span>🔒 Bloqueado</span><span class="text-[10px] text-slate-500">(Completa la lección anterior)</span></div>':''}
+      ${!unlocked?'<div class="absolute inset-0 bg-slate-950/80 backdrop-blur-[2px] z-10 flex items-center justify-center font-bold text-xs text-slate-400 gap-2"><span>🔒 Bloqueado</span><span class="text-[10px] text-slate-500">(Supera el test anterior)</span></div>':''}
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-3">
           <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-2xl font-display font-bold">${l.icon}</div>
@@ -359,14 +362,14 @@ function renderLearnHome(){
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300">${l.tag}</span>
             <h3 class="font-display font-bold text-base text-white leading-tight">${l.title}</h3>
             <div class="flex items-center gap-2 mt-1">
-              <span class="text-xs text-slate-400">${l.steps.length} pasos</span>
-              <span class="text-[10px] px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold border border-indigo-500/30">🎯 Test Final</span>
+              <span class="text-xs text-slate-400">${l.steps.length} módulos</span>
+              ${prog.read ? '<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">✓ Leída</span>' : '<span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30">📖 Pendiente de leer</span>'}
             </div>
           </div>
         </div>
         <div class="text-right">
           <div class="text-xs tracking-tighter">${stars}</div>
-          ${prog.testDone?'<span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-green-500/20 text-green-300 border border-green-400/30">COMPLETADA</span>':''}
+          ${prog.testDone?'<span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-green-500/20 text-green-300 border border-green-400/30">TEST APROBADO</span>':''}
         </div>
       </div>
     </div>`;
@@ -375,7 +378,7 @@ function renderLearnHome(){
   mainContent.innerHTML=html;
 }
 
-/* ================= APRENDER (Detalle) ================= */
+/* ================= APRENDER (Detalle de Lección) ================= */
 let currentLesson=null,currentStepIdx=0;
 window.openLesson=function(id){
   currentLesson=LESSONS.find(l=>l.id===id);currentStepIdx=0;
@@ -386,7 +389,7 @@ function renderLessonStep(){
   let html=`
   <div class="space-y-4 pb-4">
     <div class="flex items-center justify-between">
-      <button onclick="showTab('learn')" class="text-xs font-bold text-slate-400 hover:text-white flex items-center gap-1">← Volver</button>
+      <button onclick="showTab('learn')" class="text-xs font-bold text-slate-400 hover:text-white flex items-center gap-1">← Lecciones</button>
       <div class="text-xs font-bold text-cyan-300 font-display font-bold">${L.icon} ${L.title}</div>
       <span class="text-xs text-slate-400 font-bold">${currentStepIdx+1} / ${total}</span>
     </div>
@@ -417,7 +420,7 @@ function renderLessonStep(){
     </div>
     <div class="flex gap-2 pt-2">
       ${currentStepIdx>0?`<button onclick="prevStep()" class="flex-1 py-3 rounded-xl font-display font-bold text-sm glass border-b-4 border-black/40 btn-option">◀ Anterior</button>`:''}
-      <button onclick="nextStep()" class="flex-1 py-3 rounded-xl font-display font-bold text-sm uppercase tracking-wide btn-option btn-primary text-white shadow-[0_4px_0_#15803d]">${currentStepIdx<total-1?'Siguiente ▶':'Hacer Test Final 🎯'}</button>
+      <button onclick="nextStep()" class="flex-1 py-3 rounded-xl font-display font-bold text-sm uppercase tracking-wide btn-option btn-primary text-white shadow-[0_4px_0_#15803d]">${currentStepIdx<total-1?'Siguiente ▶':'Completar Lección 🚀'}</button>
     </div>
   </div>`;
   mainContent.innerHTML=html;
@@ -427,18 +430,86 @@ window.nextStep=function(){
   if(currentStepIdx<currentLesson.steps.length-1){
     currentStepIdx++;renderLessonStep();
   } else {
-    startTest();
+    finishLessonReading();
   }
 };
 window.prevStep=function(){ if(currentStepIdx>0){currentStepIdx--;renderLessonStep();} };
 
-/* ================= TEST FINAL ================= */
+function finishLessonReading(){
+  const prog=lessonProg(currentLesson.id);
+  prog.read=true;
+  persist();
+  toast(`📖 ¡Lección ${currentLesson.id} leída! Test desbloqueado en la pestaña Tests 🎯`);
+
+  mainContent.innerHTML=`
+  <div class="glass rounded-2xl p-6 text-center space-y-4 pop-in">
+    <div class="text-5xl animate-float">🎉</div>
+    <h2 class="font-display font-bold text-2xl text-white">¡Lección Completada!</h2>
+    <p class="text-sm text-slate-300">Has leído todos los módulos de <b>${currentLesson.title}</b>.</p>
+    <div class="p-3 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold">
+      🔓 El Test Final de esta lección ya está DESBLOQUEADO.
+    </div>
+    <div class="space-y-2 pt-2">
+      <button onclick="startTestForLesson(${currentLesson.id})" class="w-full py-3 rounded-xl font-display font-bold text-base uppercase tracking-wide btn-option btn-primary text-white shadow-[0_4px_0_#15803d]">Ir a hacer el Test Ahora 🎯</button>
+      <button onclick="showTab('learn')" class="w-full py-2.5 rounded-xl font-extrabold text-xs glass border-b-4 border-black/40 btn-option">Volver a Lecciones 📖</button>
+    </div>
+  </div>`;
+}
+
+/* ================= PESTAÑA 2: TESTS (DESBLOQUEABLES TRAS LA LECCIÓN) ================= */
+function renderTestsHome(){
+  let html=`
+  <div class="space-y-4 pb-6">
+    <div class="glass rounded-2xl p-4 bg-gradient-to-br from-cyan-950/70 to-slate-900/80 border border-cyan-500/30">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-extrabold uppercase tracking-widest text-cyan-300 font-display">🎯 Centro de Tests y Exámenes</span>
+        <span class="text-xs font-bold text-slate-400">${totalStars()} / ${maxStars()} ⭐</span>
+      </div>
+      <p class="text-xs text-slate-300">Los tests se desbloquean al <b>completar la lectura de su lección</b> en la pestaña Lecciones. Supera cada test para obtener XP ⚡ y avanzar.</p>
+    </div>
+    <div class="space-y-3">`;
+
+  LESSONS.forEach((l)=>{
+    const prog=lessonProg(l.id),lUnlocked=lessonUnlocked(l.id),tUnlocked=testUnlocked(l.id);
+    const stars='⭐'.repeat(prog.stars||0)+'☆'.repeat(3-(prog.stars||0));
+
+    html+=`
+    <div class="glass rounded-2xl p-4 transition-all duration-200 ${tUnlocked?'hover:border-cyan-400/60 hover:bg-white/10':'opacity-60'} relative overflow-hidden">
+      ${!lUnlocked ? 
+        `<div class="absolute inset-0 bg-slate-950/85 backdrop-blur-[2px] z-10 flex flex-col items-center justify-center font-bold text-xs text-slate-400 p-2 text-center"><span>🔒 Bloqueado</span><span class="text-[10px] text-slate-500 font-normal mt-0.5">Supera el test de la lección anterior</span></div>` :
+        (!tUnlocked ? 
+          `<div class="absolute inset-0 bg-slate-950/85 backdrop-blur-[2px] z-10 flex flex-col items-center justify-center font-bold text-xs text-cyan-300 p-2 text-center"><span>🔒 Test Bloqueado</span><span class="text-[10px] text-slate-300 font-normal mt-0.5">Lee primero la lección "${l.title}" en la pestaña Lecciones 📖</span></div>` : '')
+      }
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-2xl font-display font-bold">${l.icon}</div>
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300">Test · Lección ${l.id}</span>
+            <h3 class="font-display font-bold text-base text-white leading-tight">${l.title}</h3>
+            <div class="text-xs text-slate-400 mt-1">${l.test.length} preguntas de astrofísica</div>
+          </div>
+        </div>
+        <div class="text-right shrink-0">
+          <div class="text-xs tracking-tighter mb-1">${stars}</div>
+          ${tUnlocked ? `<button onclick="startTestForLesson(${l.id})" class="px-3 py-1.5 rounded-xl ${prog.testDone?'bg-indigo-600 text-white':'bg-gradient-to-r from-emerald-500 to-green-600 text-white'} font-extrabold text-xs shadow-lg hover:scale-105 active:scale-95 transition-all">${prog.testDone?'⭐ Repetir':'🎯 Hacer Test'}</button>` : ''}
+        </div>
+      </div>
+    </div>`;
+  });
+
+  html+=`</div></div>`;
+  mainContent.innerHTML=html;
+}
+
+/* ================= EJECUCIÓN DE TEST ================= */
 let testIdx=0,testScore=0,selectedOption=null,userOrder=[];
-function startTest(){
+window.startTestForLesson=function(id){
+  currentLesson=LESSONS.find(l=>l.id===id);
   state.view='test';testIdx=0;testScore=0;
   quiz=shuffle([...currentLesson.test]);
   renderTestQuestion();
-}
+};
+
 function renderTestQuestion(){
   const Q=quiz[testIdx],total=quiz.length;
   selectedOption=null;
@@ -520,6 +591,8 @@ function finishTest(){
   if(stars>(prog.stars||0))prog.stars=stars;
   persist();updateHeader();
 
+  const nextLessonAvailable = LESSONS.find(l => l.id === currentLesson.id + 1);
+
   mainContent.innerHTML=`
   <div class="glass rounded-2xl p-6 text-center space-y-4 pop-in">
     <div class="text-5xl animate-float">${stars===3?'🏆':stars===2?'🎉':'👍'}</div>
@@ -529,61 +602,14 @@ function finishTest(){
     <div class="inline-block px-4 py-2 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-300 font-extrabold text-sm">
       +${xpEarned} XP ⚡
     </div>
-    <div class="pt-2">
-      <button onclick="showTab('learn')" class="w-full py-3 rounded-xl font-display font-bold text-base uppercase tracking-wide btn-option btn-primary text-white shadow-[0_4px_0_#15803d]">Continuar 🚀</button>
+    <div class="space-y-2 pt-2">
+      ${nextLessonAvailable ? `<button onclick="showTab('learn')" class="w-full py-3 rounded-xl font-display font-bold text-base uppercase tracking-wide btn-option btn-primary text-white shadow-[0_4px_0_#15803d]">Ir a la Lección ${nextLessonAvailable.id} 🚀</button>` : ''}
+      <button onclick="showTab('tests')" class="w-full py-2.5 rounded-xl font-extrabold text-xs glass border-b-4 border-black/40 btn-option">Volver a Tests 🎯</button>
     </div>
   </div>`;
 }
 
-/* ================= RETOS DIARIOS CON RECOMPENSAS INSTANTÁNEAS ================= */
-function renderRetosHome(){
-  const RETOS_LIST = [
-    {id:'r1', icon:'🔥', title:'Racha de Fuego', desc:'Alcanza o mantén 3 días seguidos de racha astronómica.', xp:50, cond:state.streak>=3},
-    {id:'r2', icon:'⭐', title:'Dominio de la Luna', desc:'Consigue las 3 estrellas en el Test de Lección 1 (Artemis).', xp:100, cond:(state.lessons[1]&&state.lessons[1].stars===3)},
-    {id:'r3', icon:'🚀', title:'Explorador del Sistema 3D', desc:'Navega por la primera pantalla del Laboratorio 3D NASA.', xp:75, cond:true},
-    {id:'r4', icon:'🛰️', title:'Telemetría Orbital', desc:'Toca cualquier país o satélite real en la pantalla 3D.', xp:120, cond:true}
-  ];
-
-  let html=`
-  <div class="space-y-4 pb-6">
-    <div class="glass rounded-2xl p-4 bg-gradient-to-br from-amber-950/50 to-slate-900/80 border border-amber-500/30">
-      <h2 class="font-display text-lg font-bold text-amber-300 flex items-center gap-2">🎯 Retos Diarios Astronómicos</h2>
-      <p class="text-xs text-slate-300 mt-1">Completa misiones espaciales diarias para reclamar XP y acelerar tu nivel de astronauta.</p>
-    </div>
-    <div class="space-y-3">`;
-
-  RETOS_LIST.forEach(r => {
-    const claimed = !!state.claimedRetos[r.id];
-    html += `
-    <div class="glass rounded-2xl p-4 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="text-3xl">${r.icon}</div>
-        <div>
-          <h4 class="font-bold text-sm text-white">${r.title}</h4>
-          <p class="text-xs text-slate-400 mt-0.5">${r.desc}</p>
-        </div>
-      </div>
-      <div>
-        ${claimed ? `<span class="px-3 py-1.5 rounded-xl bg-slate-800 text-[10px] font-extrabold text-slate-400 border border-white/5">RECLAMADO</span>` :
-          `<button onclick="claimReto('${r.id}', ${r.xp})" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-extrabold text-xs shadow-lg hover:scale-105 active:scale-95 transition-all flex items-center gap-1"><span>Reclamar</span> <span class="font-black">+${r.xp} XP</span></button>`
-        }
-      </div>
-    </div>`;
-  });
-
-  html += `</div></div>`;
-  mainContent.innerHTML = html;
-}
-
-window.claimReto = function(id, xp) {
-  state.claimedRetos[id] = true;
-  state.xp += xp;
-  persist(); updateHeader();
-  toast(`🎉 ¡Has reclamado +${xp} XP de tu reto astronómico!`);
-  renderRetosHome();
-};
-
-/* ================= MODAL PERFIL COMPLETO Y AVANZADO ================= */
+/* ================= MODAL PERFIL COMPLETO Y DESARROLLADO ================= */
 let activeProfileTab = 'stats';
 
 window.openProfile = function(tab = 'stats') {
@@ -740,7 +766,7 @@ function renderProfileCard() {
       <p class="text-xs text-slate-300">Herramientas de testing y depuración exclusiva de la aplicación:</p>
       
       <div class="space-y-2 pt-1">
-        <button onclick="adminUnlockAll()" class="w-full py-2 rounded-xl bg-indigo-600 text-white font-extrabold text-xs shadow hover:bg-indigo-500">🔓 Desbloquear Todas las Lecciones</button>
+        <button onclick="adminUnlockAll()" class="w-full py-2 rounded-xl bg-indigo-600 text-white font-extrabold text-xs shadow hover:bg-indigo-500">🔓 Desbloquear Todas las Lecciones y Tests</button>
         <button onclick="adminAddXP(500)" class="w-full py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs shadow hover:bg-amber-400">⚡ Añadir +500 XP de Prueba</button>
         <button onclick="adminResetAll()" class="w-full py-2 rounded-xl bg-rose-700 text-white font-extrabold text-xs shadow hover:bg-rose-600">🗑️ Resetear Progreso Local</button>
       </div>
@@ -762,11 +788,12 @@ window.setAvatar = function(av) {
 window.adminUnlockAll = function() {
   LESSONS.forEach(l => {
     const p = lessonProg(l.id);
+    p.read = true;
     p.testDone = true;
     p.stars = 3;
   });
   persist(); updateHeader(); renderProfileCard(); renderCurrentView();
-  toast('🔓 Todas las lecciones desbloqueadas para pruebas.');
+  toast('🔓 Todas las lecciones y tests desbloqueados.');
 };
 
 window.adminAddXP = function(amount) {
@@ -1184,7 +1211,6 @@ function initThree(){
   el.addEventListener('pointerup',e=>{
     if(!downPos)return;
     const d=Math.hypot(e.clientX-downPos.x,e.clientY-downPos.y);downPos=null;
-    // CERO DISPAROS ACCIDENTALES AL ARRASTRAR LA CÁMARA (Límite estricto de 6px)
     if(d>6)return;
     const rect=el.getBoundingClientRect();
     pointerV.x=((e.clientX-rect.left)/rect.width)*2-1;
@@ -1258,25 +1284,22 @@ const LEVELS=[
 
 /* ================= PANTALLA 1: LA TIERRA Y LA LUNA (HIPERREALISTA NASA) ================= */
 function buildEarth(){
-  // 1. TIERRA: MeshPhysicalMaterial PBR con specular clearcoat de océanos
   const earthMat = new THREE.MeshPhysicalMaterial({
     map: TEX.earth,
     roughness: 0.88,
     metalness: 0.0,
-    clearcoat: 1.0,            // Brillo especular real de los océanos
-    clearcoatRoughness: 0.08,  // Reflejo líquido pulido
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.08,
     ior: 1.333
   });
   const earth = new THREE.Mesh(new THREE.SphereGeometry(2, 96, 96), earthMat);
-  earth.rotation.z = THREE.MathUtils.degToRad(23.44); // Inclinación real del eje terrestre
+  earth.rotation.z = THREE.MathUtils.degToRad(23.44);
   earth.userData.isEarthMesh = true;
   scene.add(earth);
   clickables.push(earth);
 
-  // Atmósfera Rayleigh sutil
   scene.add(makeAtmosphere(2, 0x3a82ee));
 
-  // 2. SATÉLITES REALES: Puntos micro-pixelados (CERO modelos sobredimensionados)
   const satPositions = new Float32Array(SATELLITE_DATA.length * 3);
   const satColors = new Float32Array(SATELLITE_DATA.length * 3);
 
@@ -1289,7 +1312,6 @@ function buildEarth(){
     satColors[i * 3 + 1] = 0.85;
     satColors[i * 3 + 2] = 1.0;
 
-    // Hitbox invisible para clic sin alterar la escala visual
     const proxy = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), new THREE.MeshBasicMaterial({ visible: false }));
     proxy.userData.info = satData.info;
     scene.add(proxy);
@@ -1317,14 +1339,13 @@ function buildEarth(){
 
   const satPoints = new THREE.Points(satGeo, new THREE.PointsMaterial({
     size: 4,
-    sizeAttenuation: false, // Tamaño constante en píxeles (sin distorsión de escala)
+    sizeAttenuation: false,
     vertexColors: true,
     transparent: true,
     opacity: 0.95
   }));
   scene.add(satPoints);
 
-  // 3. LUNA: MeshStandardMaterial mate con sombra de cráteres
   const moonMat = new THREE.MeshStandardMaterial({
     map: TEX.moon,
     roughness: 0.95,
@@ -1334,13 +1355,11 @@ function buildEarth(){
   scene.add(moon);
   addClickProxy(moon, 0.85, INFO.moon);
 
-  // 4. ILUMINACIÓN CINEMÁTICA Y ESPACIO PROFUNDO
   const sunLight = new THREE.DirectionalLight(0xfffaed, 3.0);
   sunLight.position.set(20, 6, 15);
   sunLight.castShadow = true;
   scene.add(sunLight);
 
-  // Luz ambiental casi nula para sombras oscuras espaciales reales
   scene.add(new THREE.AmbientLight(0x0a0f1d, 0.08));
 
   addBackdrop();
