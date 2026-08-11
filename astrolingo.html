@@ -203,7 +203,7 @@ function updateAuthChip(){
   }
 }
 
-/* ================= LECCIONES & DATOS ================= */
+/* ================= LECCIONES ================= */
 const HERO={
  moon:'https://image.qwenlm.ai/public_source/3fb8701a-d9e7-41d8-9b02-6513c343669c/1e1f4b306-4777-4b8a-bd3a-4de4161ab38a.png',
  ship:'https://image.qwenlm.ai/public_source/3fb8701a-d9e7-41d8-9b02-6513c343669c/19fd8d080-3345-4985-94ed-58e1accecc5d.png',
@@ -291,7 +291,7 @@ function updateHeader(){ xpDisplay.textContent=state.xp; streakDisplay.textConte
 function maxStars(){ return LESSONS.length*3; }
 function totalStars(){ return Object.values(state.lessons).reduce((a,l)=>a+(l.stars||0),0); }
 function createStars(){
-  const c=document.getElementById('star-container');c.innerHTML='';
+  const c=document.getElementById('star-container');if(!c)return;c.innerHTML='';
   for(let i=0;i<40;i++){
     const s=document.createElement('div');s.className='star';
     s.style.width=s.style.height=(1+Math.random()*2.5)+'px';
@@ -1231,7 +1231,7 @@ function initThree(){
   });
   animate();}
 function sizeRenderer(){const w=exploreView.clientWidth,h=exploreView.clientHeight;if(!w||!h)return;
-  camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);}
+  camera.aspect=w/h;camera.updatePointerMatrix?camera.updatePointerMatrix():camera.updateProjectionMatrix();renderer.setSize(w,h);}
 function animate(){
   requestAnimationFrame(animate);
   const dt=Math.min(clock.getDelta(),0.05),t=clock.elapsedTime;
@@ -1257,7 +1257,7 @@ const INFO={
  alfacen:{icon:'👯',name:'Alfa Centauri A',tagline:'Un sistema triple',desc:'Tres estrellas bailando juntas; la A es muy parecida al Sol.',stats:[['Distancia','4,37 a.l.'],['Tipo','Amarilla']],facts:['Forma sistema con Próxima Centauri.','Será la estrella más brillante del cielo en 1,3 M de años.']},
  barnard:{icon:'🏃',name:'Estrella de Barnard',tagline:'La estrella fugitiva',desc:'La enana roja con movimiento propio más rápido del cielo.',stats:[['Distancia','5,96 a.l.'],['Edad','~10.000 M años']],facts:['De las estrellas más viejas del vecindario.','Tiene una supertierra: Barnard b.']},
  sirius:{icon:'💎',name:'Sirio',tagline:'La reina de la noche',desc:'La estrella más brillante del cielo nocturno: sistema doble con una enana blanca.',stats:[['Distancia','8,6 a.l.'],['Brillo','25× Sol']],facts:['Sirio B: una cucharadita pesaría toneladas.','Los egipcios la usaban para predecir las crecidas del Nilo.']},
- epsEri:{icon:'🐣',name:'Épsilon Eridani',tagline:'Un sistema joven',desc:'Estrella joven (~440 M de años) formando planetas ahora mismo.',stats:[['Distancia','10,5 a.l.'],['Edad','440 M años']],facts:['Parecida al Sol de hace 4.000 M de años.','Sale en mucha ciencia ficción.']},
+ epsEri:{icon:'🐣',name:'Épsilon Eridani',tagline:'Un sistema joven',desc:'Estrella joven (~440 M de años) forming planetas ahora mismo.',stats:[['Distancia','10,5 a.l.'],['Edad','440 M años']],facts:['Parecida al Sol de hace 4.000 M de años.','Sale en mucha ciencia ficción.']},
  sagA:{icon:'🕳️',name:'Sagitario A*',tagline:'El corazón oscuro de la galaxia',desc:'Agujero negro supermasivo de 4 millones de masas solares. Fotografíado en 2022.',stats:[['Masa','4 M soles'],['Distancia','26.000 a.l.']],facts:['Estrellas cercanas orbitan a 3% de la velocidad de la luz.','No lo traga todo: lo orbitamos tranquilamente.']},
  youAreHere:{icon:'📍',name:'Estás aquí',tagline:'El Sol, visto desde fuera',desc:'Nuestra estrella, un punto en el brazo de Orión. Desde aquí partió la nueva era lunar: Artemis II rodeó la Luna en abril de 2026.',stats:[['Zona','Brazo de Orión'],['Velocidad','828.000 km/h']],facts:['Un año galáctico = 230 M de años.','El Sol ya dio ~20 vueltas a la galaxia.']},
  milkyway:{icon:'🌌',name:'Vía Láctea',tagline:'Nuestra galaxia',desc:'Espiral barrada con ~200.000 millones de estrellas.',stats:[['Estrellas','~200.000 M'],['Edad','13.600 M años']],facts:['Chocará con Andrómeda en ~4.500 M de años.','Su centro esconde a Sagitario A*.']},
