@@ -31,7 +31,7 @@
   .btn-primary:hover{background:#4ade80}
   .btn-selected{background:#6366f1 !important;border-color:#4f46e5 !important;color:#fff}
   .progress-fill{transition:width .5s cubic-bezier(.4,0,.2,1)}
-  #canvas-3d canvas{display:block}
+  #canvas-3d canvas{width:100%!important;height:100%!important;display:block;touch-action:none;}
   #obj-panel{transform:translateY(105%);transition:transform .35s cubic-bezier(.4,0,.2,1);}
   #obj-panel.panel-open{transform:translateY(0)!important;}
   .neon-text{background:linear-gradient(90deg,#818cf8,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent;}
@@ -39,31 +39,40 @@
   #mini-holder canvas{width:100%!important;height:100%!important;display:block;touch-action:none;}
 </style>
 </head>
-<body class="h-full w-full">
+<body class="h-screen w-screen overflow-hidden bg-slate-950">
 <div id="star-container" class="fixed inset-0 z-0 pointer-events-none"></div>
 
-<div id="app" class="relative z-10 flex flex-col h-full max-w-md mx-auto w-full bg-slate-950/80 backdrop-blur-sm shadow-2xl border-x border-white/5 transition-all duration-300">
+<div id="app" class="relative z-10 flex flex-col h-screen max-h-screen overflow-hidden w-full max-w-md sm:max-w-2xl md:max-w-4xl lg:max-w-6xl mx-auto bg-slate-950/80 backdrop-blur-sm shadow-2xl sm:border-x border-slate-800 transition-all duration-300">
 
-  <!-- HEADER SUPERIOR INTERACTIVO -->
-  <header class="p-3 flex justify-between items-center border-b border-white/10 bg-slate-950/90 z-20">
-    <div class="flex items-center gap-2 cursor-pointer" onclick="showTab('learn')">
-      <span class="text-2xl">🪐</span>
-      <h1 class="font-display font-bold text-lg tracking-tight">Astro<span class="neon-text">Lingo</span></h1>
+  <!-- HEADER SUPERIOR RESPONSIVO & LIMPIO -->
+  <header class="px-4 sm:px-6 lg:px-8 py-3.5 flex justify-between items-center border-b border-slate-800 bg-slate-950/90 z-20">
+    <div class="flex items-center gap-2.5 cursor-pointer" onclick="goHome()">
+      <div class="w-8 h-8 rounded-lg bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center font-display font-bold text-indigo-400 text-sm">AL</div>
+      <div>
+        <h1 class="font-display font-bold text-base sm:text-lg tracking-tight text-white leading-none">AstroLingo</h1>
+        <p class="text-[10px] text-slate-400 font-medium">Astrofísica 3D</p>
+      </div>
     </div>
-    <div class="flex items-center gap-2">
-      <button onclick="openProfile('retos')" class="flex items-center gap-1 text-amber-400 font-extrabold text-sm hover:scale-105 transition-transform glass px-2.5 py-1 rounded-xl">⚡ <span id="xp-display">0</span></button>
-      <button onclick="openProfile('badges')" class="flex items-center gap-1 text-rose-400 font-extrabold text-sm hover:scale-105 transition-transform glass px-2.5 py-1 rounded-xl">🔥 <span id="streak-display">1</span></button>
-      <button onclick="openProfile('account')" id="header-avatar" class="w-9 h-9 rounded-full glass text-base flex items-center justify-center border-2 border-white/20 hover:scale-105 transition-transform">👤</button>
+    
+    <div class="flex items-center gap-2.5">
+      <!-- Botón con ICONO OFICIAL DE GOOGLE PLAY STORE APP -->
+      <button onclick="openAndroidModal()" title="Descargar App Android" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-800 transition-all shadow-sm">
+        <svg class="w-4 h-4 text-emerald-400 fill-current shrink-0" viewBox="0 0 24 24"><path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734c0-.38.214-.725.609-.92zM15.206 13.414l2.585 2.585-11.89 6.86 9.305-9.445zM15.206 10.586L5.901 1.141l11.89 6.86-2.585 2.585zm1.414 1.414l3.143-1.814a1 1 0 0 1 0 1.728l-3.143 1.814v-1.728z"/></svg>
+        <span class="text-[11px] hidden sm:inline">App Android</span>
+      </button>
+      
+      <!-- Usuario / Avatar / Iniciar sesión -->
+      <button onclick="openProfile('account')" id="header-avatar" class="cursor-pointer transition-all"></button>
     </div>
   </header>
 
-  <main id="main-content" class="flex-1 overflow-y-auto p-4 relative"></main>
+  <main id="main-content" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 relative"></main>
 
   <!-- VISTA EXPLORAR 3D -->
   <div id="explore-view" class="flex-1 relative hidden">
     <div id="canvas-3d" class="absolute inset-0"></div>
     <div id="warp" class="absolute inset-0 z-20 bg-slate-950 opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center">
-      <span class="font-display text-indigo-300 font-bold tracking-[0.3em] animate-pulse">🚀 SALTANDO…</span>
+      <span class="font-display text-indigo-300 font-bold tracking-[0.3em] animate-pulse">SALTANDO…</span>
     </div>
     <div class="absolute top-0 inset-x-0 p-3 flex items-start justify-between pointer-events-none z-10">
       <div class="drop-shadow-lg">
@@ -88,7 +97,7 @@
       <div class="max-w-sm text-center">
         <div class="text-4xl mb-4 animate-float">🌍 → 🌌</div>
         <h2 class="font-display text-2xl font-bold text-white mb-2">Laboratorio Espacial 3D NASA</h2>
-        <p class="text-slate-300 text-sm mb-6">Fotorrealismo 100% basado en satélites de la NASA. Toca la Tierra para descubrir la astrofísica del país seleccionado o consulta la Luna y satélites reales en órbita. 🛰️</p>
+        <p class="text-slate-300 text-sm mb-6">Fotorrealismo 100% basado en satélites de la NASA. Toca la Tierra para descubrir la astrofísica del país seleccionado o consulta la Luna y satélites reales en órbita.</p>
         <button id="launch-btn" class="w-full py-3 rounded-xl font-display font-bold text-lg uppercase tracking-wide bg-green-500 border-b-4 border-green-700 text-white btn-option">Entrar a explorar 🚀</button>
       </div>
     </div>
@@ -98,22 +107,21 @@
     <button id="check-btn" class="w-full py-3 rounded-xl font-display font-bold text-lg uppercase tracking-wide btn-option btn-primary text-white shadow-[0_4px_0_#15803d]" disabled>Comprobar</button>
   </div>
 
-  <!-- NAVEGACIÓN INFERIOR (3 PESTAÑAS: LECCIONES, TESTS, EXPLORAR 3D) -->
-  <nav id="bottom-nav" class="flex border-t border-white/10 bg-slate-950">
-    <button id="tab-learn" onclick="showTab('learn')" class="flex-1 py-2.5 flex flex-col items-center gap-0.5 text-xs font-extrabold">
-      <span class="text-xl">📖</span><span>Lecciones</span>
+  <!-- NAVEGACIÓN INFERIOR (3 BOTONES ESTÁNDAR) -->
+  <nav id="bottom-nav" class="flex border-t border-slate-800 bg-slate-950">
+    <button id="tab-learn" onclick="showTab('learn')" class="flex-1 py-2.5 flex flex-col items-center gap-0.5 text-xs font-bold text-slate-400 hover:text-white">
+      <span class="text-lg">📖</span><span>Lecciones</span>
     </button>
-    <button id="tab-tests" onclick="showTab('tests')" class="flex-1 py-2.5 flex flex-col items-center gap-0.5 text-xs font-extrabold">
-      <span class="text-xl">🎯</span><span>Tests</span>
+    <button id="tab-tests" onclick="showTab('tests')" class="flex-1 py-2.5 flex flex-col items-center gap-0.5 text-xs font-bold text-slate-400 hover:text-white">
+      <span class="text-lg">🎯</span><span>Tests</span>
     </button>
-    <button id="tab-explore" onclick="showTab('explore')" class="flex-1 py-2.5 flex flex-col items-center gap-0.5 text-xs font-extrabold relative">
-      <span class="text-xl">🚀</span><span>Explorar</span>
-      <span class="absolute top-1 right-[15%] px-1.5 py-0.5 rounded bg-cyan-400 text-[8px] text-slate-950 font-extrabold">3D</span>
+    <button id="tab-explore" onclick="showTab('explore')" class="flex-1 py-2.5 flex flex-col items-center gap-0.5 text-xs font-bold text-slate-400 hover:text-white relative">
+      <span class="text-lg">🚀</span><span>Explorar 3D</span>
     </button>
   </nav>
 </div>
 
-<!-- MODAL PERFIL COMPLETO Y DESARROLLADO -->
+<!-- MODAL PERFIL -->
 <div id="profile-modal" class="fixed inset-0 z-50 hidden">
   <div class="absolute inset-0 bg-black/75 backdrop-blur-md" onclick="closeProfile()"></div>
   <div class="absolute inset-x-0 bottom-0 sm:inset-0 sm:flex sm:items-center sm:justify-center pointer-events-none">
@@ -121,30 +129,193 @@
   </div>
 </div>
 
+<!-- MODAL INICIO / PRESENTACIÓN DE LA WEB -->
+<div id="welcome-modal" class="fixed inset-0 z-50 hidden">
+  <div class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center space-y-5 shadow-2xl relative overflow-hidden">
+    <div>
+      <div class="w-12 h-12 mx-auto rounded-xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-2xl mb-3">🪐</div>
+      <h1 class="font-display font-bold text-xl text-white">Bienvenido a AstroLingo</h1>
+      <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">Plataforma interactiva para aprender Astrofísica y explorar el universo con visores 3D de la NASA.</p>
+    </div>
+
+    <!-- Puntos destacados sobrios -->
+    <div class="space-y-2 text-left text-xs bg-slate-950/50 p-3.5 rounded-xl border border-slate-800">
+      <div class="flex items-start gap-2.5">
+        <span class="text-indigo-400 font-bold">•</span>
+        <p class="text-slate-300"><b class="text-white">Laboratorio 3D NASA:</b> Modelos fotorreales de planetas y satélites.</p>
+      </div>
+      <div class="flex items-start gap-2.5">
+        <span class="text-cyan-400 font-bold">•</span>
+        <p class="text-slate-300"><b class="text-white">Lecciones & Tests:</b> Aprende astrofísica con módulos estructurados.</p>
+      </div>
+      <div class="flex items-start gap-2.5">
+        <span class="text-emerald-400 font-bold">•</span>
+        <p class="text-slate-300"><b class="text-white">Sincronización Nube:</b> Guarda tu avance de forma segura con tu cuenta.</p>
+      </div>
+    </div>
+
+    <!-- Opciones de inicio limpias -->
+    <div class="space-y-2.5 pt-1">
+      <button onclick="Auth.signInWithGoogle()" class="w-full py-2.5 px-4 rounded-xl font-display font-bold text-xs bg-indigo-600 hover:bg-indigo-500 text-white shadow transition-all flex items-center justify-center gap-2">
+        <svg class="w-4 h-4 bg-white rounded-full p-0.5 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.59H1.29c-.8 1.6-1.29 3.39-1.29 5.41s.49 3.81 1.29 5.41l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.59l3.99 3.14c.95-2.83 3.6-4.98 6.72-4.98z"/></svg>
+        <span>Entrar con Google</span>
+      </button>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="dismissWelcome(); openProfile('account');" class="py-2 px-3 rounded-xl font-bold text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 transition-all">
+          Usar Correo
+        </button>
+        <button onclick="dismissWelcome(); Auth.guest();" class="py-2 px-3 rounded-xl font-bold text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all">
+          Modo Invitado
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL OPCIONES ANDROID (DISCRETO Y SENCILLO) -->
+<div id="android-modal" class="fixed inset-0 z-50 hidden">
+  <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeAndroidModal()"></div>
+  <div class="absolute inset-x-0 bottom-0 sm:inset-0 sm:flex sm:items-center sm:justify-center pointer-events-none p-4">
+    <div class="pointer-events-auto mx-auto max-w-sm w-full bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-2xl space-y-4">
+      
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-emerald-400 fill-current shrink-0" viewBox="0 0 24 24"><path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734c0-.38.214-.725.609-.92zM15.206 13.414l2.585 2.585-11.89 6.86 9.305-9.445zM15.206 10.586L5.901 1.141l11.89 6.86-2.585 2.585zm1.414 1.414l3.143-1.814a1 1 0 0 1 0 1.728l-3.143 1.814v-1.728z"/></svg>
+          <h2 class="font-display text-sm font-bold text-white">App Nativa para Android</h2>
+        </div>
+        <button onclick="closeAndroidModal()" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-400 hover:text-white font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="space-y-2">
+        <!-- Descargar directo -->
+        <a href="./astrolingo-v2.zip" download="astrolingo-v2.zip" class="flex items-center justify-between p-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition-all">
+          <div class="flex items-center gap-2">
+            <span>📥</span>
+            <span>Descargar archivo APK / (.zip)</span>
+          </div>
+          <span class="text-[10px] bg-black/20 px-2 py-0.5 rounded">3,8 MB</span>
+        </a>
+
+        <!-- Enviar por WhatsApp con archivo adjunto -->
+        <button onclick="shareApkWhatsApp()" class="w-full flex items-center justify-between p-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-all cursor-pointer">
+          <div class="flex items-center gap-2">
+            <span>💬</span>
+            <span>Adjuntar y Enviar APK por WhatsApp</span>
+          </div>
+          <span class="text-[10px] bg-black/20 px-2 py-0.5 rounded font-extrabold">Adjuntar APK</span>
+        </button>
+      </div>
+
+      <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-[11px] text-slate-400 space-y-1">
+        <p class="font-bold text-slate-300">Nota de instalación:</p>
+        <p>1. Descarga el archivo e instala la app.</p>
+        <p>2. Si Google Play Protect muestra una advertencia, pulsa en <b>"Más detalles"</b> y luego <b>"Instalar de todas formas"</b>.</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE BLOQUEO PARA INVITADOS (GOOGLE SIGN IN PROMPT) -->
+<div id="google-guest-modal" class="fixed inset-0 z-50 hidden">
+  <div class="absolute inset-0 bg-black/80 backdrop-blur-md" onclick="closeGoogleGuestModal()"></div>
+  <div class="absolute inset-x-0 bottom-0 sm:inset-0 sm:flex sm:items-center sm:justify-center pointer-events-none p-4">
+    <div class="pointer-events-auto mx-auto max-w-md w-full bg-slate-950/95 backdrop-blur-2xl border border-indigo-500/40 rounded-3xl p-6 shadow-2xl text-center space-y-4">
+      <div class="text-4xl animate-float">🔒</div>
+      <div>
+        <h3 id="guest-modal-title" class="font-display font-bold text-xl text-white">Lección Limitada para Invitados</h3>
+        <p id="guest-modal-desc" class="text-xs text-slate-300 mt-1">Estás explorando en Modo Invitado. Inicia sesión con Google para desbloquear todas las lecciones de astrofísica, retos y guardar tu progreso en la nube.</p>
+      </div>
+
+      <div class="space-y-2 pt-2">
+        <button onclick="Auth.signInWithGoogle()" class="w-full py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 shadow flex items-center justify-center gap-2.5 active:scale-95 transition-all cursor-pointer">
+          <svg class="w-4 h-4 bg-white rounded-full p-0.5 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.59H1.29c-.8 1.6-1.29 3.39-1.29 5.41s.49 3.81 1.29 5.41l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.59l3.99 3.14c.95-2.83 3.6-4.98 6.72-4.98z"/></svg>
+          <span>Iniciar sesión con Google</span>
+        </button>
+
+        <button onclick="dismissWelcome(); openProfile('account'); closeGoogleGuestModal();" class="w-full py-2.5 rounded-xl font-bold text-xs bg-slate-900 border border-slate-800 text-slate-300 hover:text-white">
+          Usar correo electrónico
+        </button>
+
+        <button onclick="closeGoogleGuestModal()" class="w-full py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white">
+          Entendido, seguir probando la Lección 1
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BANNER DE COOKIES Y ALMACENAMIENTO LOCAL (GDPR / LSSI ESTÁNDAR) -->
+<div id="cookie-banner" class="fixed bottom-0 inset-x-0 z-50 p-4 transition-all duration-500 transform translate-y-full opacity-0 pointer-events-none">
+  <div class="max-w-4xl mx-auto glass rounded-3xl p-4 sm:p-5 border border-indigo-500/40 bg-slate-950/95 backdrop-blur-2xl shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div class="flex items-center gap-3 text-left">
+      <div class="w-10 h-10 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-xl shrink-0">🍪</div>
+      <div>
+        <h4 class="font-display font-bold text-sm text-white">Aviso de Cookies y Almacenamiento Local</h4>
+        <p class="text-xs text-slate-300 leading-snug mt-0.5">Utilizamos cookies esenciales y almacenamiento local para guardar tu avance en las lecciones de astrofísica, tus estrellas y mantener tu sesión sincronizada.</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+      <button onclick="acceptCookies('all')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-lg transition-all active:scale-95 cursor-pointer">Aceptar todas</button>
+      <button onclick="acceptCookies('essential')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold text-xs transition-all active:scale-95 cursor-pointer">Solo esenciales</button>
+    </div>
+  </div>
+</div>
+
 <script>
 /* ================= FIREBASE ================= */
-const FIREBASE_CONFIG={apiKey:"",authDomain:"",projectId:"",appId:""};
+const FIREBASE_CONFIG={
+  apiKey: "AIzaSyBgEZaM-qNSHKcNr6ZJmQlo8kzpg1qpfAA",
+  authDomain: "astrolingo-96820.firebaseapp.com",
+  projectId: "astrolingo-96820",
+  storageBucket: "astrolingo-96820.firebasestorage.app",
+  messagingSenderId: "882204482981",
+  appId: "1:882204482981:web:aebeb62cd46ad4035d1c4c",
+  measurementId: "G-X5C79PDNKB"
+};
 const firebaseReady=typeof firebase!=='undefined'&&FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.apiKey.length>10;
 let fbAuth=null,fbDb=null;
 if(firebaseReady){try{firebase.initializeApp(FIREBASE_CONFIG);fbAuth=firebase.auth();fbDb=firebase.firestore();}catch(e){console.warn(e);}}
 
 /* ================= ESTADO & AVATARES ================= */
 const AVATARS = ['👨‍🚀', '👩‍🚀', '👽', '🚀', '🛰️', '🪐', '☄️', '🛸', '🌌', '⭐'];
-let state={view:'home',tab:'learn',xp:0,streak:1,lastDay:null,lessons:{},avatar:'👨‍🚀',claimedRetos:{}};
+let state={view:'home',tab:'home',xp:0,streak:1,lastDay:null,lessons:{},avatar:'👨‍🚀',claimedRetos:{}};
 let quiz=null;
 function lessonProg(id){ if(!state.lessons[id])state.lessons[id]={read:false,testDone:false,stars:0}; return state.lessons[id]; }
 const lessonUnlocked=id=>id===1||lessonProg(id-1).testDone;
 const testUnlocked=id=>lessonProg(id).read||lessonProg(id).testDone;
 
-/* ================= PERSISTENCIA ================= */
+/* ================= PERSISTENCIA & SINCRONIZACIÓN ================= */
 function dataKey(){ return 'al_data_'+(Auth.uid()||'guest'); }
 function persist(){
   const data={xp:state.xp,streak:state.streak,lastDay:state.lastDay,lessons:state.lessons,avatar:state.avatar,claimedRetos:state.claimedRetos};
   if(fbDb&&Auth.isCloud()){ fbDb.collection('users').doc(Auth.uid()).set(data,{merge:true}).catch(()=>{}); }
   try{localStorage.setItem(dataKey(),JSON.stringify(data));}catch(e){}
 }
-function applyData(d){ if(!d)return; state.xp=d.xp||0; state.streak=d.streak||1; state.lastDay=d.lastDay||null; state.lessons=d.lessons||{}; state.avatar=d.avatar||'👨‍🚀'; state.claimedRetos=d.claimedRetos||{}; checkStreak(); updateHeader(); renderCurrentView(); }
-function loadDataLocal(){ try{const raw=localStorage.getItem(dataKey()); if(raw)applyData(JSON.parse(raw)); else{checkStreak();renderCurrentView();}}catch(e){renderCurrentView();} }
+function applyData(d){
+  if(!d){
+    // Usuario nuevo: estado limpio a cero
+    state.xp = 0;
+    state.streak = 1;
+    state.lastDay = null;
+    state.lessons = {};
+    state.avatar = '👨‍🚀';
+    state.claimedRetos = {};
+    persist();
+    if(Auth.registered()){
+      toast(`👋 ¡Bienvenido a AstroLingo, ${Auth.name()}! Tu progreso se guardará en la nube.`);
+    }
+    checkStreak(); updateHeader(); renderCurrentView();
+    return;
+  }
+  state.xp=d.xp||0; state.streak=d.streak||1; state.lastDay=d.lastDay||null; state.lessons=d.lessons||{}; state.avatar=d.avatar||'👨‍🚀'; state.claimedRetos=d.claimedRetos||{};
+  if(Auth.registered()){
+    toast(`👋 ¡Hola de nuevo, ${Auth.name()}! Racha: ${state.streak} días | ${state.xp} XP`);
+  }
+  checkStreak(); updateHeader(); renderCurrentView();
+}
+function loadDataLocal(){ try{const raw=localStorage.getItem(dataKey()); if(raw)applyData(JSON.parse(raw)); else{applyData(null);}}catch(e){renderCurrentView();} }
 function checkStreak(){
   const today=new Date().toDateString();
   if(state.lastDay===today)return;
@@ -153,26 +324,73 @@ function checkStreak(){
   state.lastDay=today;persist();
 }
 
-/* ================= AUTH ================= */
+/* ================= AUTH & GOOGLE SIGN IN ================= */
 const Auth={
   user:null,mode:'local',
   uid(){return this.user?(this.user.uid||'local'):'guest';},
   isCloud(){return firebaseReady&&this.mode==='cloud'&&this.user;},
   name(){return this.user?(this.user.displayName||this.user.email||'Astronauta'):'Invitado';},
   email(){return this.user?(this.user.email||''):'';},
+  photoURL(){return this.user?(this.user.photoURL||null):null;},
   isAdmin(){return this.email().toLowerCase()==='josferestudio@gmail.com'||this.email().includes('admin');},
-  registered(){return !!(this.user&&this.user.email)||this.isCloud();},
+  registered(){
+    if(!this.user) return false;
+    if(this.user.isAnonymous) return false;
+    if(this.user.email) return true;
+    if(this.user.providerData && this.user.providerData.some(p => p.providerId !== 'anonymous')) return true;
+    return this.mode === 'cloud' && this.user.uid !== 'guest';
+  },
   init(){
     if(firebaseReady){
       fbAuth.onAuthStateChanged(u=>{
-        if(u){this.user=u;this.mode='cloud';
-          fbDb.collection('users').doc(u.uid).get().then(d=>{applyData(d.exists?d.data():null);updateHeader();updateAuthChip();}).catch(()=>loadDataLocal());
-        } else if(this.mode==='cloud'){this.user=null;this.mode='local';loadDataLocal();}
+        if(u && !u.isAnonymous){
+          this.user=u;this.mode='cloud';
+          fbDb.collection('users').doc(u.uid).get().then(d=>{
+            applyData(d.exists?d.data():null);
+            updateHeader();updateAuthChip();
+          }).catch(()=>loadDataLocal());
+        } else if(u && u.isAnonymous){
+          this.user=u;this.mode='cloud';
+          loadDataLocal();
+        } else if(this.mode==='cloud'){
+          this.user=null;this.mode='local';
+          loadDataLocal();
+        }
         updateHeader();updateAuthChip();
       });
     } else loadDataLocal();
   },
+  async signInWithGoogle(){
+    if(!firebaseReady){
+      toast('⚠️ El servicio no está activo en este navegador');
+      return;
+    }
+    toast('⏳ Conectando con Google...');
+    try {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      const res = await fbAuth.signInWithPopup(provider);
+      if(res.user){
+        this.user = res.user;
+        this.mode = 'cloud';
+        toast(`✅ ¡Sesión iniciada como ${this.name()}!`);
+        closeProfile();
+        closeGoogleGuestModal();
+        dismissWelcome();
+        updateHeader();
+        updateAuthChip();
+        renderCurrentView();
+      }
+    } catch(e){
+      console.error('Google Auth Error:', e);
+      if(e.code === 'auth/popup-closed-by-user') {
+        toast('Acceso cancelado por el usuario.');
+      } else {
+        toast('⚠️ Error al conectar con Google: ' + (e.message || e.code));
+      }
+    }
+  },
   async signUp(name,email,pass){
+    toast('⏳ Creando tu cuenta de usuario...');
     if(firebaseReady){
       const cred=await fbAuth.createUserWithEmailAndPassword(email,pass);
       await cred.user.updateProfile({displayName:name});
@@ -181,27 +399,107 @@ const Auth={
       this.user={uid:'local_'+Date.now(),displayName:name,email};
       try{localStorage.setItem('al_user',JSON.stringify(this.user));}catch(e){}
     }
-    persist();updateAuthChip();renderCurrentView();
+    toast(`🎉 ¡Bienvenido a AstroLingo, ${name}! Cuenta creada.`);
+    applyData(null);
+    updateAuthChip();renderCurrentView();
   },
   async signIn(email,pass){
-    if(!firebaseReady)throw new Error('Firebase sin configurar: usa "Invitado" o crea una cuenta local.');
-    await fbAuth.signInWithEmailAndPassword(email,pass);this.mode='cloud';updateAuthChip();renderCurrentView();
+    toast('⏳ Verificando credenciales...');
+    if(!firebaseReady)throw new Error('Servicio sin configurar: usa "Invitado" o crea una cuenta.');
+    await fbAuth.signInWithEmailAndPassword(email,pass);
+    this.mode='cloud';
+    toast('✅ ¡Sesión iniciada con éxito!');
+    updateAuthChip();renderCurrentView();
   },
   guest(){
     if(firebaseReady){ fbAuth.signInAnonymously().then(()=>{this.mode='cloud';}).catch(()=>{}); }
-    this.user=this.user||{uid:'guest',displayName:'Invitado'};
+    this.user=this.user||{uid:'guest',displayName:'Invitado',isAnonymous:true};
+    toast('👽 Modo Invitado activado (Acceso Limitado)');
     persist();updateAuthChip();renderCurrentView();closeProfile();
   },
-  async signOut(){ if(firebaseReady&&this.mode==='cloud'){await fbAuth.signOut();} this.user=null;this.mode='local'; loadDataLocal(); updateAuthChip(); },
-  restoreLocal(){ try{const u=JSON.parse(localStorage.getItem('al_user')||'null'); if(u)this.user=u; }catch(e){} if(!this.user)this.user={uid:'guest',displayName:'Invitado'}; loadDataLocal(); }
+  async signOut(){
+    toast('Cerrando sesión...');
+    if(firebaseReady&&this.mode==='cloud'){try{await fbAuth.signOut();}catch(e){}}
+    this.user=null;this.mode='local';
+    try{ localStorage.removeItem('al_user'); localStorage.removeItem('al_data_guest'); }catch(e){}
+    state={view:'home',tab:'learn',xp:0,streak:1,lastDay:null,lessons:{},avatar:'👨‍🚀',claimedRetos:{}};
+    toast('Sesión cerrada correctamente.');
+    loadDataLocal(); updateAuthChip(); renderCurrentView();
+  },
+  restoreLocal(){
+    try{
+      const u = JSON.parse(localStorage.getItem('al_user') || 'null');
+      if(u && u.email && u.uid !== 'guest' && u.uid !== 'local'){
+        this.user = u;
+        this.mode = 'cloud';
+      } else {
+        this.user = null;
+        this.mode = 'local';
+        localStorage.removeItem('al_user');
+      }
+    }catch(e){
+      this.user = null;
+      this.mode = 'local';
+    }
+    loadDataLocal();
+  }
 };
+
 function updateAuthChip(){
   const av=document.getElementById('header-avatar');
   if(av){
-    if(Auth.registered()){av.textContent=state.avatar||Auth.name()[0].toUpperCase();av.classList.add('border-green-400');}
-    else{av.textContent=state.avatar||'👤';av.classList.remove('border-green-400');}
+    if(Auth.registered()){
+      const name = Auth.name().split(' ')[0];
+      if(Auth.photoURL()){
+        av.innerHTML=`<div class="flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-900 border border-emerald-500/40 hover:border-emerald-400 transition-all"><img src="${Auth.photoURL()}" referrerpolicy="no-referrer" class="w-6 h-6 rounded-full object-cover shadow" onerror="this.onerror=null; this.src=''; this.outerHTML='<span class=\\'text-sm\\'>${state.avatar||'👨‍🚀'}</span>'"><span class="text-xs font-bold text-slate-200 hidden sm:inline">${name}</span></div>`;
+      } else {
+        av.innerHTML=`<div class="flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-900 border border-emerald-500/40 hover:border-emerald-400 transition-all"><span class="text-sm">${state.avatar||'👨‍🚀'}</span><span class="text-xs font-bold text-slate-200 hidden sm:inline">${name}</span></div>`;
+      }
+    } else {
+      av.innerHTML=`<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md transition-all"><span>👤</span><span class="text-[11px]">Iniciar sesión</span></div>`;
+    }
   }
 }
+
+/* ================= MODALES AUXILIARES & NAVEGACIÓN ================= */
+window.goHome = function() {
+  if (typeof closeProfile === 'function') closeProfile();
+  if (typeof closeAndroidModal === 'function') closeAndroidModal();
+  if (typeof closeGoogleGuestModal === 'function') closeGoogleGuestModal();
+  if (typeof dismissWelcome === 'function') dismissWelcome();
+  if (typeof closeObjPanel === 'function') closeObjPanel(true);
+  if (typeof stopTour === 'function') stopTour();
+  state.view = 'home';
+  showTab('learn');
+};
+window.openAndroidModal = function(){
+  const m = document.getElementById('android-modal');
+  if(m) {
+    m.classList.remove('hidden');
+    const waLink = document.getElementById('whatsapp-apk-link');
+    if(waLink) {
+      const msg = "🚀 *AstroLingo Android App (v2.0.0)*\n\n📱 *Descarga directa del APK:*\nhttps://astrolingo.web.app/astrolingo-v2.0.0-firebase.apk\n\n🌐 *Acceso Web 3D:*\nhttps://astrolingo.web.app";
+      waLink.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(msg);
+    }
+  }
+};
+window.closeAndroidModal = function(){
+  const m = document.getElementById('android-modal');
+  if(m) m.classList.add('hidden');
+};
+window.openGoogleGuestModal = function(lessonId){
+  const m = document.getElementById('google-guest-modal');
+  if(m) {
+    m.classList.remove('hidden');
+    const t = document.getElementById('guest-modal-title');
+    if(t && lessonId) t.textContent = `Lección ${lessonId} Bloqueada (Modo Invitado)`;
+  }
+};
+window.closeGoogleGuestModal = function(){
+  const m = document.getElementById('google-guest-modal');
+  if(m) m.classList.add('hidden');
+};
+
 
 /* ================= LECCIONES ================= */
 const HERO={
@@ -287,7 +585,13 @@ exploreView=document.getElementById('explore-view');
 
 /* ================= UTILS ================= */
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function updateHeader(){ xpDisplay.textContent=state.xp; streakDisplay.textContent=state.streak; }
+function updateHeader(){
+  const xpEl = document.getElementById('xp-display');
+  const streakEl = document.getElementById('streak-display');
+  if(xpEl) xpEl.textContent = state.xp;
+  if(streakEl) streakEl.textContent = state.streak;
+  updateAuthChip();
+}
 function maxStars(){ return LESSONS.length*3; }
 function totalStars(){ return Object.values(state.lessons).reduce((a,l)=>a+(l.stars||0),0); }
 function createStars(){
@@ -312,10 +616,10 @@ function showTab(t){
   updateTabUI();renderCurrentView();
 }
 function updateTabUI(){
-  ['learn','tests','explore'].forEach(k=>{
+  ['home','learn','tests','explore'].forEach(k=>{
     const b=document.getElementById('tab-'+k);if(!b)return;
-    if(state.tab===k){b.className='flex-1 py-2.5 flex flex-col items-center gap-0.5 text-xs font-extrabold text-cyan-400 relative';}
-    else{b.className='flex-1 py-2.5 flex flex-col items-center gap-0.5 text-xs font-extrabold text-slate-400 hover:text-slate-200 relative';}
+    if(state.tab===k){b.className='flex-1 py-2.5 flex flex-col items-center gap-0.5 text-xs font-extrabold text-indigo-400 relative';}
+    else{b.className='flex-1 py-2.5 flex flex-col items-center gap-0.5 text-xs font-bold text-slate-400 hover:text-slate-200 relative';}
   });
 }
 function renderCurrentView(){
@@ -328,33 +632,360 @@ function renderCurrentView(){
   exploreView.classList.add('hidden');mainContent.classList.remove('hidden');
   if(state.view==='home'){
     actionBar.classList.add('hidden');
-    if(state.tab==='learn')renderLearnHome();
-    else if(state.tab==='tests')renderTestsHome();
+    if(state.tab==='home') renderHomeDashboard();
+    else if(state.tab==='learn') renderLearnHome();
+    else if(state.tab==='tests') renderTestsHome();
   }
 }
 
-/* ================= PESTAÑA 1: LECCIONES (APRENDER) ================= */
-function renderLearnHome(){
-  let html=`
-  <div class="space-y-4 pb-6">
-    <div class="glass rounded-2xl p-4 bg-gradient-to-br from-indigo-950/70 to-slate-900/80 border border-indigo-500/30">
-      <div class="flex items-center justify-between mb-2">
-        <span class="text-xs font-extrabold uppercase tracking-widest text-cyan-300 font-display">📖 Lecciones de Astrofísica</span>
-        <span class="text-xs font-bold text-slate-400">${totalStars()} de ${maxStars()} ⭐</span>
+/* ================= PESTAÑA INICIO: DASHBOARD / PRESENTACIÓN ================= */
+function renderHomeDashboard(){
+  const isReg = Auth.registered();
+
+  let html = `<div class="space-y-5 pb-8">`;
+
+  if (!isReg) {
+    // VISTA PRESENTACIÓN Y EXPLICACIÓN DE LA WEB (INVITADO / NO REGISTRADO)
+    html += `
+    <div class="glass rounded-3xl p-5 sm:p-6 bg-gradient-to-br from-indigo-950/90 via-slate-900/90 to-cyan-950/80 border border-indigo-500/30 shadow-2xl relative overflow-hidden">
+      <div class="max-w-2xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-bold mb-3">
+          <span>🌌 Plataforma Educativa 3D de Astrofísica</span>
+        </div>
+        <h2 class="font-display font-bold text-xl sm:text-2xl text-white tracking-tight leading-tight">Explora y domina el Universo con modelos fotorreales de la NASA</h2>
+        <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">AstroLingo combina lecciones estructuradas, tests interactivos y laboratorios 3D para aprender astronomía y astrofísica de forma intuitiva.</p>
+        
+        <div class="flex flex-wrap items-center gap-3 mt-4 pt-1">
+          <button onclick="showTab('learn')" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-lg transition-all active:scale-95 cursor-pointer">
+            Ver Lecciones de Astrofísica ➔
+          </button>
+          <button onclick="showTab('explore')" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs transition-all active:scale-95 cursor-pointer">
+            Probador Visor 3D NASA
+          </button>
+        </div>
       </div>
-      <div class="w-full bg-slate-800 h-3 rounded-full overflow-hidden p-0.5 border border-white/10">
-        <div class="bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 h-full rounded-full progress-fill" style="width:${(totalStars()/maxStars())*100}%"></div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5 pt-4 border-t border-white/10">
+        <div class="bg-slate-900/60 p-3 rounded-2xl border border-white/5">
+          <div class="text-indigo-400 font-bold text-xs font-display">🚀 Visores 3D NASA</div>
+          <p class="text-[11px] text-slate-400 mt-1">Explora la Luna, Marte y el Sistema Solar en tiempo real.</p>
+        </div>
+        <div class="bg-slate-900/60 p-3 rounded-2xl border border-white/5">
+          <div class="text-cyan-400 font-bold text-xs font-display">📖 18 Lecciones y Tests</div>
+          <p class="text-[11px] text-slate-400 mt-1">Módulos de astrofísica desde nivel novato hasta avanzado.</p>
+        </div>
+        <div class="bg-slate-900/60 p-3 rounded-2xl border border-white/5">
+          <div class="text-emerald-400 font-bold text-xs font-display">☁️ Progreso en la Nube</div>
+          <p class="text-[11px] text-slate-400 mt-1">Guarda tus estrellas, rachas y diplomas registrándote gratis.</p>
+        </div>
       </div>
-      <p class="text-xs text-slate-300 mt-2">Lee y completa cada lección para desbloquear su Test correspondiente en la pestaña <b>Tests 🎯</b>.</p>
     </div>
-    <div class="space-y-3">`;
+
+    <!-- FORMULARIO DE INICIAR SESIÓN O REGISTRARSE INTEGRADO EN INICIO -->
+    <div id="inline-auth-card" class="glass rounded-3xl p-5 sm:p-6 bg-slate-900/90 border border-indigo-500/30 shadow-2xl max-w-xl mx-auto space-y-4">
+      <div class="text-center">
+        <h3 class="font-display font-bold text-lg text-white">Acceso de Usuario</h3>
+        <p class="text-xs text-slate-400 mt-0.5">Inicia sesión o regístrate para sincronizar tu avance en la nube</p>
+      </div>
+
+      <!-- PESTAÑAS: INICIAR SESIÓN / REGISTRARSE -->
+      <div class="flex rounded-xl glass p-1 gap-1">
+        <button type="button" id="home-auth-tab-in" onclick="setHomeAuthMode('in')" class="flex-1 py-2 rounded-lg text-xs font-bold transition-all bg-indigo-600 text-white">Iniciar sesión</button>
+        <button type="button" id="home-auth-tab-up" onclick="setHomeAuthMode('up')" class="flex-1 py-2 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white">Registrarse</button>
+      </div>
+
+      <!-- CONTENIDO DEL FORMULARIO -->
+      <form onsubmit="event.preventDefault(); doHomeAuth();" class="space-y-3 pt-1">
+        <input id="home-auth-name" type="text" autocomplete="name" placeholder="Nombre completo" class="w-full bg-slate-950 border border-white/10 focus:border-indigo-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 hidden">
+        <input id="home-auth-email" type="email" autocomplete="email" required placeholder="Correo electrónico" class="w-full bg-slate-950 border border-white/10 focus:border-indigo-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500">
+        <input id="home-auth-pass" type="password" autocomplete="current-password" required placeholder="Contraseña" class="w-full bg-slate-950 border border-white/10 focus:border-indigo-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500">
+        <p id="home-auth-error" class="text-rose-400 text-xs font-bold hidden bg-rose-500/10 p-2 rounded-lg border border-rose-500/20 text-center"></p>
+        
+        <button type="submit" id="home-auth-submit-btn" class="w-full py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-indigo-600 hover:bg-indigo-500 text-white shadow active:scale-95 transition-all cursor-pointer">Iniciar sesión</button>
+
+        <div class="flex items-center my-2">
+          <div class="flex-1 border-t border-white/10"></div>
+          <span class="px-3 text-[10px] text-slate-500 font-bold uppercase tracking-wider">o bien</span>
+          <div class="flex-1 border-t border-white/10"></div>
+        </div>
+
+        <button type="button" onclick="Auth.signInWithGoogle()" class="w-full py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm bg-slate-950 hover:bg-slate-800 text-white border border-slate-700 shadow flex items-center justify-center gap-2.5 active:scale-95 transition-all cursor-pointer">
+          <svg class="w-4 h-4 bg-white rounded-full p-0.5 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.59H1.29c-.8 1.6-1.29 3.39-1.29 5.41s.49 3.81 1.29 5.41l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.59l3.99 3.14c.95-2.83 3.6-4.98 6.72-4.98z"/></svg>
+          <span id="home-auth-google-text">Iniciar sesión con Google</span>
+        </button>
+      </form>
+    </div>`;
+  } else {
+    // DASHBOARD COMPLETO Y ENRIQUECIDO DEL USUARIO REGISTRADO
+    const rank = getRankName(state.xp);
+    const testsDone = Object.values(state.lessons).filter(l => l.testDone).length;
+    const lessonsRead = Object.values(state.lessons).filter(l => l.read).length;
+    const userName = Auth.name() ? Auth.name().split(' ')[0] : 'Astronauta';
+    const totalPercentage = Math.round((totalStars() / maxStars()) * 100);
+
+    // Encontrar la próxima lección no completada
+    const nextLesson = LESSONS.find(l => !lessonProg(l.id).testDone) || LESSONS[0];
+    const isNextUnlocked = lessonUnlocked(nextLesson.id);
+
+    // Progreso por Bloques de Temas
+    const m1Lessons = LESSONS.slice(0, 6);
+    const m2Lessons = LESSONS.slice(6, 12);
+    const m3Lessons = LESSONS.slice(12, 18);
+
+    const m1Done = m1Lessons.filter(l => lessonProg(l.id).testDone).length;
+    const m2Done = m2Lessons.filter(l => lessonProg(l.id).testDone).length;
+    const m3Done = m3Lessons.filter(l => lessonProg(l.id).testDone).length;
+
+    const m1Pct = Math.round((m1Done / 6) * 100);
+    const m2Pct = Math.round((m2Done / 6) * 100);
+    const m3Pct = Math.round((m3Done / 6) * 100);
+
+    html += `
+    <div class="space-y-5">
+
+      <!-- BLOQUE 1: CABECERA Y ESTADO PRINCIPAL -->
+      <div class="glass rounded-3xl p-5 sm:p-6 bg-gradient-to-br from-indigo-950/90 via-slate-900/90 to-slate-950 border border-indigo-500/30 shadow-2xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-600/30 border border-indigo-400/40 flex items-center justify-center text-2xl shadow-lg cursor-pointer" onclick="openProfile('account')">
+              ${state.avatar || '👨‍🚀'}
+            </div>
+            <div>
+              <h2 class="font-display font-bold text-xl text-white">¡Hola, ${userName}! 👋</h2>
+              <p class="text-xs text-slate-300 mt-0.5">${state.bio ? `"${state.bio}"` : 'Explorador del Cosmos en AstroLingo'}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="px-3 py-1.5 rounded-2xl bg-indigo-500/20 border border-indigo-400/40 flex items-center gap-2">
+              <span class="text-xs font-bold ${rank.color}">${rank.title}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-600 text-white font-extrabold">${state.xp} XP</span>
+            </div>
+            <button onclick="openProfile('account')" title="Editar Perfil" class="px-3 py-1.5 rounded-xl glass text-xs font-bold text-slate-300 hover:text-white transition-all">⚙️ Perfil</button>
+          </div>
+        </div>
+
+        <!-- 4 TARJETAS DE MÉTRICAS PRINCIPALES -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-slate-900/80 p-3.5 rounded-2xl border border-white/10 text-center relative overflow-hidden">
+            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Estrellas</span>
+            <span class="text-xl sm:text-2xl font-bold text-amber-300 font-display mt-0.5 block">${totalStars()} / ${maxStars()} ⭐</span>
+            <span class="text-[9px] text-slate-400 block mt-1">Conseguidas en tests</span>
+          </div>
+          <div class="bg-slate-900/80 p-3.5 rounded-2xl border border-white/10 text-center relative overflow-hidden">
+            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Tests Superados</span>
+            <span class="text-xl sm:text-2xl font-bold text-emerald-400 font-display mt-0.5 block">${testsDone} / 18 🎯</span>
+            <span class="text-[9px] text-slate-400 block mt-1">Cuestionarios al 100%</span>
+          </div>
+          <div class="bg-slate-900/80 p-3.5 rounded-2xl border border-white/10 text-center relative overflow-hidden">
+            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Racha Activa</span>
+            <span class="text-xl sm:text-2xl font-bold text-rose-400 font-display mt-0.5 block">⚡ ${state.streak || 1} Días</span>
+            <span class="text-[9px] text-slate-400 block mt-1">Constancia de lectura</span>
+          </div>
+          <div class="bg-slate-900/80 p-3.5 rounded-2xl border border-white/10 text-center relative overflow-hidden">
+            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Lecciones Leídas</span>
+            <span class="text-xl sm:text-2xl font-bold text-cyan-300 font-display mt-0.5 block">${lessonsRead} / 18 📖</span>
+            <span class="text-[9px] text-slate-400 block mt-1">Módulos explorados</span>
+          </div>
+        </div>
+
+        <!-- BARRA GENERAL DE PROGRESO DEL CURSO -->
+        <div class="pt-2">
+          <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+            <span class="text-slate-200 font-display">Dominio Global del Curso de Astrofísica</span>
+            <span class="text-cyan-300 font-black">${totalPercentage}% Completado</span>
+          </div>
+          <div class="w-full bg-slate-900 h-3 rounded-full overflow-hidden p-0.5 border border-white/10 shadow-inner">
+            <div class="bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 h-full rounded-full transition-all duration-700" style="width:${totalPercentage}%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOQUE 2: PRÓXIMA MISIÓN RECOMENDADA (LO QUE TE QUEDA POR HACER) -->
+      <div class="glass rounded-3xl p-5 bg-gradient-to-r from-indigo-950/90 to-slate-900/90 border border-indigo-500/30 shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="space-y-1 max-w-xl">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-[11px] font-bold">
+            <span>🎯 Próxima Misión Astronómica Recomendada</span>
+          </div>
+          <h3 class="font-display font-bold text-lg text-white">Lección ${nextLesson.id}: ${nextLesson.title}</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">${nextLesson.subtitle} — Lee la teoría y supera el cuestionario interactivo para ganar +50 XP y 3 estrellas.</p>
+        </div>
+        <button onclick="${isNextUnlocked ? `openLesson(${nextLesson.id})` : `showTab('learn')`}" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-extrabold text-xs shadow-xl transition-all active:scale-95 shrink-0 cursor-pointer flex items-center gap-2">
+          <span>Comenzar Lección</span> ➔
+        </button>
+      </div>
+
+      <!-- BLOQUE 3: DESGLOSE GRÁFICO POR ÁREAS DE CONOCIMIENTO (GRÁFICO DE BARRAS POR MÓDULOS) -->
+      <div class="glass rounded-3xl p-5 sm:p-6 bg-slate-900/90 border border-white/10 space-y-4">
+        <div>
+          <h3 class="font-display font-bold text-base text-white">📊 Desglose de Progreso por Módulos Temáticos</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Comprobación del grado de aprendizaje en las 3 grandes áreas del programa:</p>
+        </div>
+
+        <div class="space-y-4 pt-1">
+          <!-- MÓDULO 1 -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-center text-xs font-bold">
+              <span class="text-indigo-300 flex items-center gap-1.5"><span>🌙</span> <span>Bloque 1: Sistema Solar & Exploración Lunar (L1 a L6)</span></span>
+              <span class="text-slate-300 font-mono">${m1Done} / 6 (${m1Pct}%)</span>
+            </div>
+            <div class="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden p-0.5 border border-white/5">
+              <div class="bg-indigo-500 h-full rounded-full transition-all duration-500" style="width:${m1Pct}%"></div>
+            </div>
+          </div>
+
+          <!-- MÓDULO 2 -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-center text-xs font-bold">
+              <span class="text-cyan-300 flex items-center gap-1.5"><span>⭐</span> <span>Bloque 2: Estrellas, Nebulosas & Galaxias (L7 a L12)</span></span>
+              <span class="text-slate-300 font-mono">${m2Done} / 6 (${m2Pct}%)</span>
+            </div>
+            <div class="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden p-0.5 border border-white/5">
+              <div class="bg-cyan-400 h-full rounded-full transition-all duration-500" style="width:${m2Pct}%"></div>
+            </div>
+          </div>
+
+          <!-- MÓDULO 3 -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-center text-xs font-bold">
+              <span class="text-emerald-300 flex items-center gap-1.5"><span>🕳️</span> <span>Bloque 3: Agujeros Negros & Astrofísica Teórica (L13 a L18)</span></span>
+              <span class="text-slate-300 font-mono">${m3Done} / 6 (${m3Pct}%)</span>
+            </div>
+            <div class="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden p-0.5 border border-white/5">
+              <div class="bg-emerald-400 h-full rounded-full transition-all duration-500" style="width:${m3Pct}%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOQUE 4: ROADMAP DEL FUTURO (LO QUE APRENDERÁS MÁS ADELANTE) -->
+      <div class="glass rounded-3xl p-5 sm:p-6 bg-slate-900/90 border border-white/10 space-y-3">
+        <div>
+          <h3 class="font-display font-bold text-base text-white">🗺️ Roadmap del Conocimiento (Lo que Vas a Aprender)</h3>
+          <p class="text-xs text-slate-400">Objetivos académicos clave incluidos en los 18 módulos del curso:</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+          <div class="bg-slate-950/60 p-3.5 rounded-2xl border border-white/5 space-y-1">
+            <div class="text-xs font-bold text-indigo-400 font-display">🛰️ Módulo Artemis & Starship</div>
+            <p class="text-[11px] text-slate-300 leading-snug">Vuelos orbitales, propulsión con Metano/Oxígeno líquido, estación Gateway y transferencia Hohmann.</p>
+          </div>
+          <div class="bg-slate-950/60 p-3.5 rounded-2xl border border-white/5 space-y-1">
+            <div class="text-xs font-bold text-cyan-400 font-display">🌌 Espectroscopía & Estrellas</div>
+            <p class="text-[11px] text-slate-300 leading-snug">Fusión nuclear de Hidrógeno a Helio, diagrama Hertzsprung-Russell y espectros de emisión.</p>
+          </div>
+          <div class="bg-slate-950/60 p-3.5 rounded-2xl border border-white/5 space-y-1">
+            <div class="text-xs font-bold text-emerald-400 font-display">🕳️ Relatividad & Singularidad</div>
+            <p class="text-[11px] text-slate-300 leading-snug">Curvatura del espacio-tiempo de Einstein, radio de Schwarzschild y radiación de Hawking.</p>
+          </div>
+        </div>
+
+        <div class="pt-2 flex justify-between items-center border-t border-white/10 text-xs">
+          <span class="text-slate-400 font-medium">¿Listo para continuar tu misión espacial?</span>
+          <button onclick="showTab('learn')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow transition-all cursor-pointer">
+            Ir al Catálogo de Lecciones ➔
+          </button>
+        </div>
+      </div>
+
+    </div>`;
+  }
+
+  html += `</div>`;
+  mainContent.innerHTML = html;
+}
+
+window._homeAuthMode = 'in';
+window.setHomeAuthMode = function(m) {
+  window._homeAuthMode = m;
+  const tabIn = document.getElementById('home-auth-tab-in');
+  const tabUp = document.getElementById('home-auth-tab-up');
+  const nameInp = document.getElementById('home-auth-name');
+  const submitBtn = document.getElementById('home-auth-submit-btn');
+  const googleText = document.getElementById('home-auth-google-text');
+  const err = document.getElementById('home-auth-error');
+  if (err) err.classList.add('hidden');
+
+  if (m === 'up') {
+    if (tabIn) tabIn.className = 'flex-1 py-2 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white';
+    if (tabUp) tabUp.className = 'flex-1 py-2 rounded-lg text-xs font-bold transition-all bg-indigo-600 text-white';
+    if (nameInp) nameInp.classList.remove('hidden');
+    if (submitBtn) submitBtn.textContent = 'Registrarse';
+    if (googleText) googleText.textContent = 'Registrarse con Google';
+  } else {
+    if (tabIn) tabIn.className = 'flex-1 py-2 rounded-lg text-xs font-bold transition-all bg-indigo-600 text-white';
+    if (tabUp) tabUp.className = 'flex-1 py-2 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white';
+    if (nameInp) nameInp.classList.add('hidden');
+    if (submitBtn) submitBtn.textContent = 'Iniciar sesión';
+    if (googleText) googleText.textContent = 'Iniciar sesión con Google';
+  }
+};
+
+window.doHomeAuth = async function() {
+  const mode = window._homeAuthMode || 'in';
+  const name = (document.getElementById('home-auth-name')?.value || '').trim();
+  const email = (document.getElementById('home-auth-email')?.value || '').trim();
+  const pass = (document.getElementById('home-auth-pass')?.value || '').trim();
+  const err = document.getElementById('home-auth-error');
+
+  const showError = (msg) => {
+    if (err) { err.textContent = msg; err.classList.remove('hidden'); }
+    else toast(msg);
+  };
+
+  if (!email || !pass) { showError('Completa email y contraseña'); return; }
+  if (mode === 'up' && !name) { showError('Escribe tu nombre completo'); return; }
+
+  if (mode === 'up') {
+    const res = await Auth.signUpEmail(email, pass, name);
+    if (!res.ok) showError(res.err);
+    else renderCurrentView();
+  } else {
+    const res = await Auth.signInEmail(email, pass);
+    if (!res.ok) showError(res.err);
+    else renderCurrentView();
+  }
+};
+
+/* ================= PESTAÑA LECCIONES (SOLO LECCIONES) ================= */
+function renderLearnHome(){
+  const isReg = Auth.registered();
+
+  let html = `
+  <div class="space-y-4 pb-6">
+    <div class="flex items-center justify-between px-1 border-b border-white/10 pb-3">
+      <div>
+        <h2 class="font-display font-bold text-lg text-white">Módulos de Lecciones de Astrofísica</h2>
+        <p class="text-xs text-slate-400">Lee cada módulo y supera su test para ganar estrellas</p>
+      </div>
+      <span class="text-xs font-bold px-3 py-1.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">${totalStars()} de ${maxStars()} ⭐</span>
+    </div>
+
+    <!-- LISTA DE LECCIONES RESPONSIVA EN GRID -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">`;
 
   LESSONS.forEach((l)=>{
-    const prog=lessonProg(l.id),unlocked=lessonUnlocked(l.id);
+    const prog=lessonProg(l.id);
+    let unlocked=lessonUnlocked(l.id);
+    let isGuestLocked = false;
+
+    // Si el usuario es invitado y la lección es la 2 o superior, se marca como bloqueada por registro
+    if (!isReg && l.id > 1) {
+      unlocked = false;
+      isGuestLocked = true;
+    }
+
     const stars='⭐'.repeat(prog.stars||0)+'☆'.repeat(3-(prog.stars||0));
+
     html+=`
-    <div onclick="${unlocked?`openLesson(${l.id})`:''}" class="glass rounded-2xl p-4 transition-all duration-200 ${unlocked?'cursor-pointer hover:border-indigo-400/60 hover:bg-white/10 active:scale-[0.99]':'opacity-55 cursor-not-allowed'} relative overflow-hidden">
-      ${!unlocked?'<div class="absolute inset-0 bg-slate-950/80 backdrop-blur-[2px] z-10 flex items-center justify-center font-bold text-xs text-slate-400 gap-2"><span>🔒 Bloqueado</span><span class="text-[10px] text-slate-500">(Supera el test anterior)</span></div>':''}
+    <div onclick="${unlocked ? `openLesson(${l.id})` : (isGuestLocked ? `openGoogleGuestModal(${l.id})` : '')}" class="glass rounded-2xl p-4 transition-all duration-200 ${unlocked ? 'cursor-pointer hover:border-indigo-400/60 hover:bg-white/10 active:scale-[0.99]' : 'opacity-65 cursor-pointer'} relative overflow-hidden">
+      ${!unlocked ? (isGuestLocked ? 
+        `<div onclick="openGoogleGuestModal(${l.id})" class="absolute inset-0 bg-slate-950/90 backdrop-blur-[3px] z-10 flex flex-col items-center justify-center p-3 text-center cursor-pointer group">
+          <span class="text-xl group-hover:scale-110 transition-transform">🔒</span>
+          <span class="font-bold text-xs text-amber-300 mt-1">Lección Limitada para Invitados</span>
+          <span class="text-[10px] text-indigo-300 font-bold mt-0.5 underline">Inicia sesión para desbloquear</span>
+        </div>` : 
+        `<div class="absolute inset-0 bg-slate-950/80 backdrop-blur-[2px] z-10 flex items-center justify-center font-bold text-xs text-slate-400 gap-2"><span>🔒 Bloqueado</span><span class="text-[10px] text-slate-500">(Supera el test anterior)</span></div>`
+      ) : ''}
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-3">
           <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-2xl font-display font-bold">${l.icon}</div>
@@ -403,7 +1034,7 @@ function renderLessonStep(){
   if(S.scene){
     html+=`
     <div class="glass rounded-2xl p-2 border border-cyan-500/30">
-      <div id="mini-holder" class="w-full h-48 rounded-xl overflow-hidden relative">
+      <div id="mini-holder" class="w-full h-48 sm:h-64 md:h-72 lg:h-80 rounded-xl overflow-hidden relative">
         <div class="absolute bottom-2 left-2 z-10 pointer-events-none px-2 py-0.5 rounded-md glass text-[9px] font-extrabold text-cyan-200">🖱️ Arrastra en 3D</div>
       </div>
     </div>`;
@@ -677,9 +1308,58 @@ function getRankName(xp) {
 
 function renderProfileCard() {
   const c = document.getElementById('profile-card');
+  const isRegistered = Auth.registered();
+
+  if (!isRegistered) {
+    let html = `
+    <div class="space-y-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="goHome()">
+          <div class="w-8 h-8 rounded-lg bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center font-display font-bold text-indigo-400 text-sm">AL</div>
+          <h2 class="font-display text-base font-bold text-white">Acceso de usuario</h2>
+        </div>
+        <button onclick="closeProfile()" class="w-8 h-8 rounded-full glass text-slate-300 hover:text-white font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- PESTAÑAS PRINCIPALES: INICIAR SESIÓN / REGISTRARSE -->
+      <div class="flex rounded-xl glass p-1 gap-1">
+        <button type="button" id="auth-tab-in" onclick="setAuthMode('in')" class="flex-1 py-2 rounded-lg text-xs font-bold transition-all bg-indigo-600 text-white">Iniciar sesión</button>
+        <button type="button" id="auth-tab-up" onclick="setAuthMode('up')" class="flex-1 py-2 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white">Registrarse</button>
+      </div>
+
+      <!-- CONTENIDO INTEGRADO DENTRO DE LA PESTAÑA -->
+      <form onsubmit="event.preventDefault(); doAuth();" class="space-y-3 pt-1">
+        <input id="auth-name" type="text" autocomplete="name" placeholder="Nombre completo" class="w-full bg-slate-900 border border-white/10 focus:border-indigo-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 hidden">
+        <input id="auth-email" type="email" autocomplete="email" required placeholder="Correo electrónico" class="w-full bg-slate-900 border border-white/10 focus:border-indigo-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500">
+        <input id="auth-pass" type="password" autocomplete="current-password" required placeholder="Contraseña" class="w-full bg-slate-900 border border-white/10 focus:border-indigo-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500">
+        <p id="auth-error" class="text-rose-400 text-xs font-bold hidden bg-rose-500/10 p-2 rounded-lg border border-rose-500/20 text-center"></p>
+        
+        <button type="submit" id="auth-submit-btn" class="w-full py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-indigo-600 hover:bg-indigo-500 text-white shadow active:scale-95 transition-all">Iniciar sesión</button>
+
+        <div class="flex items-center my-2">
+          <div class="flex-1 border-t border-white/10"></div>
+          <span class="px-3 text-[10px] text-slate-500 font-bold uppercase tracking-wider">o bien</span>
+          <div class="flex-1 border-t border-white/10"></div>
+        </div>
+
+        <button type="button" onclick="Auth.signInWithGoogle()" id="auth-google-btn" class="w-full py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 shadow flex items-center justify-center gap-2.5 active:scale-95 transition-all cursor-pointer">
+          <svg class="w-4 h-4 bg-white rounded-full p-0.5 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.59H1.29c-.8 1.6-1.29 3.39-1.29 5.41s.49 3.81 1.29 5.41l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.59l3.99 3.14c.95-2.83 3.6-4.98 6.72-4.98z"/></svg>
+          <span id="auth-google-btn-text">Iniciar sesión con Google</span>
+        </button>
+      </form>
+
+      <div class="pt-2 border-t border-white/10 text-center">
+        <button onclick="Auth.guest()" class="text-xs text-slate-400 hover:text-slate-200 font-medium">Continuar como invitado</button>
+      </div>
+    </div>`;
+
+    c.innerHTML = html;
+    setTimeout(() => setAuthMode(window._authMode || 'in'), 10);
+    return;
+  }
+
   const rank = getRankName(state.xp);
   const testsDone = Object.values(state.lessons).filter(l => l.testDone).length;
-  const isRegistered = Auth.registered();
 
   let html = `
   <div class="space-y-4">
@@ -705,7 +1385,7 @@ function renderProfileCard() {
       {id:'r1', icon:'🔥', title:'Racha de Fuego', desc:'Alcanza o mantén 3 días seguidos de racha astronómica.', xp:50, cond:state.streak>=3},
       {id:'r2', icon:'⭐', title:'Dominio de Artemis', desc:'Consigue las 3 estrellas en el Test de Lección 1.', xp:100, cond:(state.lessons[1]&&state.lessons[1].stars===3)},
       {id:'r3', icon:'📖', title:'Lectura Cósmica', desc:'Lee al menos 2 lecciones de astrofísica completas.', xp:75, cond:Object.values(state.lessons).filter(l=>l.read).length>=2},
-      {id:'r4', icon:'🚀', title:'Explorador 3D NASA', desc:'Navega por la primera pantalla del Laboratorio 3D.', xp:120, cond:true},
+      {id:'r4', icon:'🚀', title:'Explorador 3D NASA', desc:'Lee o supera cualquier lección de astrofísica.', xp:120, cond:Object.values(state.lessons).some(l=>l.read||l.testDone)},
       {id:'r5', icon:'🏆', title:'Examen Perfecto', desc:'Supera cualquier test con un 100% de aciertos.', xp:150, cond:Object.values(state.lessons).some(l=>l.stars===3)}
     ];
 
@@ -758,7 +1438,7 @@ function renderProfileCard() {
       { icon:'👣', title:'Primer Paso', desc:'Comienza tu primera lección espacial.', unlocked: totalStars() > 0 },
       { icon:'🌙', title:'Programa Artemis', desc:'Completa el Test de Artemis en la lección 1.', unlocked: !!(state.lessons[1] && state.lessons[1].testDone) },
       { icon:'🚀', title:'Piloto de Starship', desc:'Domina la lección del cohete Starship.', unlocked: !!(state.lessons[2] && state.lessons[2].testDone) },
-      { icon:'🌍', title:'Fotorrealismo NASA', desc:'Explora la pantalla 3D de la Tierra y satélites.', unlocked: true },
+      { icon:'🌍', title:'Fotorrealismo NASA', desc:'Explora la pantalla 3D de la Tierra y satélites.', unlocked: Object.values(state.lessons).some(l=>l.read||l.testDone) },
       { icon:'🔥', title:'Fuego Cósmico', desc:'Mantén una racha de 3 o más días.', unlocked: state.streak >= 3 },
       { icon:'🏆', title:'Maestro Astrofísico', desc:'Obtén 3 estrellas en todas las lecciones.', unlocked: totalStars() === maxStars() }
     ];
@@ -796,48 +1476,54 @@ function renderProfileCard() {
     html += `</div></div>`;
   } else if (activeProfileTab === 'account') {
     html += `
-    <!-- BLOQUE USUARIO ACTUAL -->
-    <div class="glass rounded-2xl p-4 text-center relative overflow-hidden bg-gradient-to-br from-indigo-950/60 to-slate-900/80 border border-indigo-500/30">
-      <div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-indigo-500 via-cyan-400 to-purple-600 p-0.5 shadow-xl mb-2">
+    <!-- BLOQUE USUARIO ACTUAL Y EDICIÓN DE DATOS -->
+    <div class="glass rounded-2xl p-4 text-center relative overflow-hidden bg-gradient-to-br from-indigo-950/60 to-slate-900/80 border border-indigo-500/30 space-y-3">
+      <div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-indigo-500 via-cyan-400 to-purple-600 p-0.5 shadow-xl">
         <div class="w-full h-full rounded-full bg-slate-950 flex items-center justify-center text-3xl">${state.avatar || '👨‍🚀'}</div>
       </div>
-      <h3 class="font-display font-bold text-base text-white">${Auth.name()}</h3>
-      <p class="text-xs font-bold text-slate-400 mt-0.5">${Auth.email() || 'Modo Invitado Local'}</p>
+      <div>
+        <h3 class="font-display font-bold text-base text-white">${Auth.name()}</h3>
+        <p class="text-xs font-bold text-slate-400 mt-0.5">${Auth.email()}</p>
+        ${state.bio ? `<p class="text-xs text-indigo-300 italic mt-1 font-medium">"${state.bio}"</p>` : ''}
+      </div>
     </div>
+
+    <!-- FORMULARIO EDICIÓN DE PERFIL -->
+    <form onsubmit="event.preventDefault(); updateUserProfile();" class="glass rounded-2xl p-4 space-y-3 border border-indigo-500/30">
+      <h3 class="font-display font-bold text-xs uppercase tracking-wider text-indigo-300 text-left">Editar Datos del Perfil</h3>
+      
+      <div class="space-y-1 text-left">
+        <label for="edit-profile-name" class="block text-[11px] font-bold text-slate-300">Nombre Completo</label>
+        <input id="edit-profile-name" type="text" value="${Auth.name()}" class="w-full bg-slate-900 border border-white/10 focus:border-indigo-400 rounded-xl px-3 py-2 text-xs text-white outline-none">
+      </div>
+
+      <div class="space-y-1 text-left">
+        <label for="edit-profile-bio" class="block text-[11px] font-bold text-slate-300">Biografía / Titular Espacial</label>
+        <input id="edit-profile-bio" type="text" placeholder="Ej. Aficionado a la astrofísica y la exploración lunar" value="${state.bio || ''}" class="w-full bg-slate-900 border border-white/10 focus:border-indigo-400 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none">
+      </div>
+
+      <div class="space-y-1 text-left">
+        <label class="block text-[11px] font-bold text-slate-300">Correo Electrónico (Vínculo Firebase)</label>
+        <input type="text" value="${Auth.email()}" disabled class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-500 cursor-not-allowed">
+      </div>
+
+      <button type="submit" class="w-full py-2 rounded-xl font-bold text-xs bg-indigo-600 hover:bg-indigo-500 text-white shadow transition-all active:scale-95 cursor-pointer">Guardar Cambios de Perfil</button>
+    </form>
 
     <!-- SELECTOR DE AVATAR -->
     <div class="glass rounded-2xl p-4 space-y-2">
-      <label class="text-xs uppercase font-extrabold tracking-wider text-cyan-300 font-display block">Elige tu Avatar Astronómico:</label>
+      <label class="text-xs uppercase font-extrabold tracking-wider text-cyan-300 font-display block">Selecciona Distintivo / Avatar de Perfil:</label>
       <div class="flex flex-wrap gap-2 justify-center pt-1">`;
     AVATARS.forEach(av => {
       html += `<button onclick="setAvatar('${av}')" class="w-10 h-10 rounded-xl glass text-xl flex items-center justify-center transition-all ${state.avatar===av?'border-2 border-cyan-400 bg-cyan-500/20 scale-110':'hover:bg-white/10'}">${av}</button>`;
     });
     html += `</div></div>`;
 
-    if (!isRegistered) {
-      html += `
-      <div class="glass rounded-2xl p-4 space-y-3">
-        <h3 class="font-display font-bold text-sm text-white">🚀 Sincroniza tu Progreso en la Nube</h3>
-        <div class="flex rounded-xl glass p-1 gap-1">
-          <button id="auth-tab-in" onclick="setAuthMode('in')" class="flex-1 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-500">Iniciar sesión</button>
-          <button id="auth-tab-up" onclick="setAuthMode('up')" class="flex-1 py-1.5 rounded-lg text-xs font-extrabold text-slate-400">Registrarse</button>
-        </div>
-        <input id="auth-name" type="text" placeholder="Tu nombre de astronauta" class="w-full bg-slate-800 border border-white/10 rounded-xl px-3 py-2 text-sm placeholder-slate-500 hidden">
-        <input id="auth-email" type="email" placeholder="Email astronómico" class="w-full bg-slate-800 border border-white/10 rounded-xl px-3 py-2 text-sm placeholder-slate-500">
-        <input id="auth-pass" type="password" placeholder="Contraseña (mín. 6)" class="w-full bg-slate-800 border border-white/10 rounded-xl px-3 py-2 text-sm placeholder-slate-500">
-        <p id="auth-error" class="text-rose-400 text-xs font-bold hidden"></p>
-        <button onclick="doAuth()" class="w-full py-2.5 rounded-xl font-display font-bold uppercase text-xs btn-option btn-primary text-white shadow-[0_4px_0_#15803d]">Entrar 🚀</button>
-        <button onclick="Auth.guest()" class="w-full py-2.5 rounded-xl font-extrabold text-xs glass border-b-4 border-black/40 btn-option">👽 Seguir como invitado</button>
-      </div>`;
-      setTimeout(() => setAuthMode(window._authMode || 'in'), 10);
-    } else {
-      html += `
-      <div class="glass rounded-2xl p-4 text-center space-y-3">
-        <div class="text-xs text-slate-300">Conectado como: <b>${Auth.email() || Auth.name()}</b></div>
-        <p class="text-[10px] text-green-300 font-bold bg-green-500/20 border border-green-400/30 rounded-xl py-1">☁️ Firebase Firestore Sincronizado</p>
-        <button onclick="Auth.signOut().then(()=>{closeProfile();renderCurrentView();})" class="w-full py-2.5 rounded-xl font-extrabold text-xs bg-rose-500/20 border border-rose-400/40 text-rose-300 btn-option">Cerrar Sesión</button>
-      </div>`;
-    }
+    html += `
+    <div class="glass rounded-2xl p-4 text-center space-y-3">
+      <p class="text-[10px] text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/20 rounded-xl py-1">✓ Progreso y Perfil Sincronizados en la Nube</p>
+      <button onclick="Auth.signOut().then(()=>{closeProfile();renderCurrentView();})" class="w-full py-2.5 rounded-xl font-extrabold text-xs bg-rose-500/20 border border-rose-400/40 text-rose-300 btn-option">Cerrar Sesión</button>
+    </div>`;
   } else if (activeProfileTab === 'admin') {
     html += `
     <!-- PANEL DE ADMINISTRADOR -->
@@ -860,6 +1546,26 @@ function renderProfileCard() {
   c.innerHTML = html;
 }
 
+window.updateUserProfile = async function() {
+  const nameInput = (document.getElementById('edit-profile-name').value || '').trim();
+  const bioInput = (document.getElementById('edit-profile-bio').value || '').trim();
+  if(!nameInput) { toast('Escribe un nombre válido.'); return; }
+
+  if(Auth.user) {
+    Auth.user.displayName = nameInput;
+    if(fbAuth && fbAuth.currentUser) {
+      try { await fbAuth.currentUser.updateProfile({ displayName: nameInput }); } catch(e) {}
+    }
+  }
+  state.bio = bioInput;
+  persist();
+  updateHeader();
+  updateAuthChip();
+  renderProfileCard();
+  renderCurrentView();
+  toast('✓ Perfil actualizado correctamente');
+};
+
 window.claimRetoInModal = function(id, xp) {
   state.claimedRetos[id] = true;
   state.xp += xp;
@@ -871,7 +1577,12 @@ window.claimRetoInModal = function(id, xp) {
 window.switchProfileTab = function(t) { activeProfileTab = t; renderProfileCard(); };
 
 window.setAvatar = function(av) {
-  state.avatar = av; persist(); updateHeader(); updateAuthChip(); renderProfileCard();
+  state.avatar = av;
+  persist();
+  updateHeader();
+  updateAuthChip();
+  renderProfileCard();
+  renderCurrentView();
   toast(`Avatar actualizado a ${av}`);
 };
 
@@ -899,10 +1610,21 @@ window.adminResetAll = function() {
 };
 
 window.setAuthMode=function(m){window._authMode=m;
-  const i=document.getElementById('auth-tab-in'),u=document.getElementById('auth-tab-up'),n=document.getElementById('auth-name');
+  const i=document.getElementById('auth-tab-in'),u=document.getElementById('auth-tab-up'),n=document.getElementById('auth-name'),s=document.getElementById('auth-submit-btn'),g=document.getElementById('auth-google-btn-text');
   if(!i)return;
-  if(m==='in'){i.className='flex-1 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-500';u.className='flex-1 py-1.5 rounded-lg text-xs font-extrabold text-slate-400';n.classList.add('hidden');}
-  else{u.className='flex-1 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-500';i.className='flex-1 py-1.5 rounded-lg text-xs font-extrabold text-slate-400';n.classList.remove('hidden');}
+  if(m==='in'){
+    i.className='flex-1 py-2 rounded-lg text-xs font-bold transition-all bg-indigo-600 text-white';
+    u.className='flex-1 py-2 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white';
+    if(n) n.classList.add('hidden');
+    if(s) s.textContent='Iniciar sesión';
+    if(g) g.textContent='Iniciar sesión con Google';
+  } else {
+    u.className='flex-1 py-2 rounded-lg text-xs font-bold transition-all bg-indigo-600 text-white';
+    i.className='flex-1 py-2 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white';
+    if(n) n.classList.remove('hidden');
+    if(s) s.textContent='Crear cuenta';
+    if(g) g.textContent='Registrarse con Google';
+  }
 };
 window.doAuth=async function(){
   const name=(document.getElementById('auth-name').value||'').trim();
@@ -910,15 +1632,16 @@ window.doAuth=async function(){
   const pass=document.getElementById('auth-pass').value||'';
   const err=document.getElementById('auth-error');
   err.classList.add('hidden');
-  if(!email||!pass){err.textContent='Rellena email y contraseña.';err.classList.remove('hidden');return;}
-  if(window._authMode==='up'&&!name){err.textContent='Escribe tu nombre de astronauta.';err.classList.remove('hidden');return;}
+  if(!email||!pass){err.textContent='Ingresa tu email y contraseña.';err.classList.remove('hidden');return;}
+  if(window._authMode==='up'&&!name){err.textContent='Escribe tu nombre.';err.classList.remove('hidden');return;}
   try{
-    if(window._authMode==='up')await Auth.signUp(name,email,pass);
+    if(window._authMode==='up') await Auth.signUp(name,email,pass);
     else await Auth.signIn(email,pass);
-    toast('✅ ¡Bienvenido a bordo!');closeProfile();
+    closeProfile();
   }catch(e){
-    const MAP={'auth/email-already-in-use':'Ese email ya está registrado.','auth/invalid-email':'Email no válido.','auth/weak-password':'Contraseña demasiado corta (mín. 6).','auth/invalid-credential':'Email o contraseña incorrectos.','auth/user-not-found':'No existe ninguna cuenta con ese email.','auth/invalid-login-credentials':'Email o contraseña incorrectos.'};
+    const MAP={'auth/email-already-in-use':'Este email ya está registrado.','auth/invalid-email':'Email no válido.','auth/weak-password':'La contraseña debe tener al menos 6 caracteres.','auth/invalid-credential':'Email o contraseña incorrectos.','auth/user-not-found':'No existe cuenta con este email.','auth/invalid-login-credentials':'Email o contraseña incorrectos.'};
     err.textContent=MAP[e.code]||e.message||'Error al iniciar sesión.';err.classList.remove('hidden');
+    toast('❌ Error en el inicio de sesión');
   }
 };
 
@@ -946,6 +1669,14 @@ function miniMount(type){
   mini.rotY=0;mini.rotX=0;mini.auto=0;
   (MINI[type]||MINI.stars)();
   mini.renderer.setSize(holder.clientWidth,holder.clientHeight,false);
+  const ro = new ResizeObserver(() => {
+    if (!holder || !mini.renderer || !mini.camera) return;
+    const w = holder.clientWidth, h = Math.max(1, holder.clientHeight);
+    mini.camera.aspect = w / h;
+    mini.camera.updateProjectionMatrix();
+    mini.renderer.setSize(w, h, false);
+  });
+  ro.observe(holder);
   canvas.addEventListener('pointerdown',e=>{mini.drag=true;mini.lx=e.clientX;mini.ly=e.clientY;});
   window.addEventListener('pointermove',miniMove);
   window.addEventListener('pointerup',miniUp);
@@ -1320,9 +2051,19 @@ function initThree(){
       }
     }
   });
-  animate();}
-function sizeRenderer(){const w=exploreView.clientWidth,h=exploreView.clientHeight;if(!w||!h)return;
-  camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);}
+  window.addEventListener('resize', sizeRenderer);
+  const ro = new ResizeObserver(() => sizeRenderer());
+  ro.observe(exploreView);
+  animate();
+}
+function sizeRenderer(){
+  if(!renderer||!camera||!exploreView)return;
+  const c3d=document.getElementById('canvas-3d');
+  const w=(c3d&&c3d.clientWidth)||exploreView.clientWidth||window.innerWidth;
+  const h=(c3d&&c3d.clientHeight)||exploreView.clientHeight||window.innerHeight;
+  if(w<=0||h<=0)return;
+  camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);
+}
 function animate(){
   requestAnimationFrame(animate);
   const dt=Math.min(clock.getDelta(),0.05),t=clock.elapsedTime;
@@ -1658,7 +2399,11 @@ window.goToLevel=(i,opts={})=>{
   setTimeout(()=>{currentLevel=i;clearScene();LEVELS[i].build();updateLevelUI();warp.style.opacity=0;},380);
 };
 function enterExplore(){
-  initThree();sizeRenderer();
+  initThree();
+  requestAnimationFrame(() => {
+    sizeRenderer();
+    setTimeout(sizeRenderer, 60);
+  });
   if(!journeyBuilt){journeyBuilt=true;clearScene();LEVELS[0].build();updateLevelUI();}
 }
 function startTour(){tourActive=true;const b=document.getElementById('tour-btn');b.textContent='⏸ Pausar';b.classList.add('bg-indigo-600');
@@ -1691,12 +2436,68 @@ function openObjPanel(info){
   requestAnimationFrame(()=>p.classList.add('panel-open'));
 }
 
+/* ================= BIENVENIDA / LANDING ================= */
+function dismissWelcome(){
+  const wm=document.getElementById('welcome-modal');
+  if(wm)wm.classList.add('hidden');
+  try{localStorage.setItem('al_welcome_dismissed','1');}catch(e){}
+}
+function checkWelcomeModal(){
+  const wm=document.getElementById('welcome-modal');
+  if(wm) wm.classList.add('hidden');
+}
+
+window.openAndroidModal = function() {
+  const m = document.getElementById('android-modal');
+  if (m) m.classList.remove('hidden');
+};
+
+window.closeAndroidModal = function() {
+  const m = document.getElementById('android-modal');
+  if (m) m.classList.add('hidden');
+};
+
+window.shareApkWhatsApp = function() {
+  const text = encodeURIComponent('🚀 ¡Descarga e instala la App Android de AstroLingo!\nhttps://astrolingo.web.app/astrolingo-v2.zip');
+  window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
+};
+
+window.goHome = function() {
+  if (typeof closeProfile === 'function') closeProfile();
+  if (typeof closeAndroidModal === 'function') closeAndroidModal();
+  if (typeof closeGoogleGuestModal === 'function') closeGoogleGuestModal();
+  if (typeof dismissWelcome === 'function') dismissWelcome();
+  if (typeof closeObjPanel === 'function') closeObjPanel(true);
+  showTab('home');
+};
+
+window.checkCookieConsent = function() {
+  const consent = localStorage.getItem('al_cookie_consent');
+  const banner = document.getElementById('cookie-banner');
+  if (!consent && banner) {
+    setTimeout(() => {
+      banner.classList.remove('translate-y-full', 'opacity-0', 'pointer-events-none');
+    }, 600);
+  }
+};
+
+window.acceptCookies = function(type = 'all') {
+  try { localStorage.setItem('al_cookie_consent', type); } catch(e) {}
+  const banner = document.getElementById('cookie-banner');
+  if (banner) {
+    banner.classList.add('translate-y-full', 'opacity-0', 'pointer-events-none');
+  }
+  toast(type === 'all' ? '🍪 Cookies aceptadas correctamente' : '🍪 Configuración de cookies guardada');
+};
+
 /* ================= INICIO ================= */
 function init(){
   createStars();updateTabUI();
   Auth.restoreLocal();
   Auth.init();
   updateHeader();updateAuthChip();
+  checkWelcomeModal();
+  checkCookieConsent();
   checkBtn.addEventListener('click',handleCheckAnswer);
   document.getElementById('prev-btn').addEventListener('click',()=>goToLevel(currentLevel-1));
   document.getElementById('next-btn').addEventListener('click',()=>goToLevel(currentLevel+1));

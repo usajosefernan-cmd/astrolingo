@@ -43,6 +43,45 @@ export const LearnView: React.FC<LearnViewProps> = ({ onOpenLesson, onOpenExplor
         )}
       </div>
 
+      {/* Android APK Download & WhatsApp Share Card */}
+      <div className="bg-gradient-to-r from-emerald-950/80 via-slate-900/90 to-cyan-950/80 border border-emerald-500/40 rounded-2xl p-4 shadow-xl space-y-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-2xl font-bold text-emerald-400">
+              🤖
+            </div>
+            <div>
+              <h3 className="font-display font-bold text-sm text-white flex items-center gap-1.5">
+                <span>App Nativa para Android</span>
+                <span className="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-extrabold border border-emerald-400/30">v2.0 APK</span>
+              </h3>
+              <p className="text-[11px] text-slate-300">Descarga la app directa en tu móvil o envíala por WhatsApp</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2 pt-1">
+          <a
+            href="./astrolingo-v2.zip"
+            download="astrolingo-v2.zip"
+            className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-white text-xs font-extrabold shadow-lg shadow-emerald-900/30 active:scale-95 transition-all text-center"
+          >
+            <span className="text-base">🤖</span>
+            <span>Descargar APK (ZIP)</span>
+          </a>
+
+          <a
+            href={`https://api.whatsapp.com/send?text=${encodeURIComponent('🚀 *AstroLingo* - ¡Aprende Astrofísica y Explora el Universo en 3D!\n\n📱 *Descarga la App Nativa para Android (APK):*\nhttps://astrolingo.web.app/astrolingo-v2.zip\n\n🌐 *O accede a la Web:* https://astrolingo.web.app')}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-gradient-to-r from-green-600 to-emerald-700 hover:from-green-500 hover:to-emerald-600 text-white text-xs font-extrabold shadow-lg shadow-green-900/30 active:scale-95 transition-all text-center border border-green-400/30"
+          >
+            <span className="text-base">💬</span>
+            <span>Enviar por WhatsApp</span>
+          </a>
+        </div>
+      </div>
+
       {/* Space Lab Banner */}
       <button 
         onClick={onOpenExplore}

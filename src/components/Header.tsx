@@ -43,23 +43,33 @@ export const Header: React.FC<HeaderProps> = ({ onOpenProfile, onOpenAdmin, onNa
         </button>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
+        <a
+          href="./astrolingo-v2.zip"
+          download="astrolingo-v2.zip"
+          title="Descargar App Android (APK ZIP)"
+          className="flex items-center gap-1 px-2 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 hover:bg-emerald-500/30 transition-all transform hover:scale-105 active:scale-95 shadow"
+        >
+          <span>🤖</span>
+          <span className="hidden sm:inline">APK ZIP</span>
+        </a>
+
         {isAdmin && onOpenAdmin && (
           <button
             onClick={onOpenAdmin}
-            className="px-3 py-1 rounded-full text-xs font-extrabold bg-gradient-to-r from-amber-400 to-cyan-400 text-slate-950 hover:from-amber-300 hover:to-cyan-300 transition-all transform hover:scale-105 active:scale-95 shadow-md shadow-amber-400/20 flex items-center gap-1.5"
+            className="px-2.5 py-1 rounded-full text-xs font-extrabold bg-gradient-to-r from-amber-400 to-cyan-400 text-slate-950 hover:from-amber-300 hover:to-cyan-300 transition-all transform hover:scale-105 active:scale-95 shadow-md shadow-amber-400/20 flex items-center gap-1"
           >
             <span>👑</span>
-            <span>Panel Admin</span>
+            <span className="hidden sm:inline">Admin</span>
           </button>
         )}
 
-        <div className="flex items-center gap-1 text-amber-400 font-extrabold text-xs sm:text-sm bg-amber-400/10 px-2 py-1 rounded-full border border-amber-400/20">
+        <div className="flex items-center gap-1 text-amber-400 font-extrabold text-xs bg-amber-400/10 px-2 py-1 rounded-full border border-amber-400/20">
           <Zap className="w-3.5 h-3.5 fill-amber-400 text-amber-400 animate-pulse" />
           <span>{userData.xp}</span>
         </div>
         
-        <div className="flex items-center gap-1 text-rose-400 font-extrabold text-xs sm:text-sm bg-rose-400/10 px-2 py-1 rounded-full border border-rose-400/20">
+        <div className="flex items-center gap-1 text-rose-400 font-extrabold text-xs bg-rose-400/10 px-2 py-1 rounded-full border border-rose-400/20">
           <Flame className="w-3.5 h-3.5 fill-rose-400 text-rose-400" />
           <span>{userData.streak}</span>
         </div>
